@@ -5,21 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Formatador de Anúncios · Hub Operacional</title>
 <link rel="icon" type="image/png" href="img/Logotipo.png">
+<meta name="theme-color" content="#F7F6F3">
 <script>
   const storedTheme = localStorage.getItem('sapCatalogTheme');
   const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.setAttribute('data-theme', storedTheme || (prefersDark ? 'dark' : 'light'));
+  const initialTheme = storedTheme || (prefersDark ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', initialTheme);
+  document.querySelector('meta[name="theme-color"]').content = initialTheme === 'dark' ? '#0A0F0D' : '#F7F6F3';
   if(localStorage.getItem('hubReducedMotion') === 'true') document.documentElement.classList.add('reduced-motion');
 </script>
 <style>
   :root{
     --bg:#F7F6F3;--paper:#FFFFFF;--ink:#17211D;--ink-soft:#5F6B64;--line:#E8EBE9;--line-soft:#F0F2F1;
     --teal:#1F6F5C;--teal-dark:#164F42;--teal-wash:#E4F0EC;
-    --amber:#C2610F;--amber-wash:#FDEFE3;
+    --amber:#A9530B;--amber-wash:#FDEFE3;
     --plum:#67549C;--plum-wash:#ECE8F5;
     --blue:#2563EB;--blue-wash:#EAF2FF;
-    --rose:#E11D48;--rose-wash:#FFE4E6;
-    --cyan:#0891B2;--cyan-wash:#E3F8FC;
+    --rose:#BE123C;--rose-wash:#FFE4E6;
+    --cyan:#0E7490;--cyan-wash:#E3F8FC;
     --red:#D93025;--red-wash:#FFE4E6;
     --radius:12px;
     --mono:ui-monospace,SFMono-Regular,"SF Mono",Consolas,"Liberation Mono",Menlo,monospace;
@@ -29,9 +32,20 @@
     --bounce:cubic-bezier(0.68, -0.55, 0.265, 1.55);
     --glow1:rgba(244,162,97,.18);--glow2:rgba(73,196,161,.12);
     color-scheme:light;
+    /* Sistema compartilhado com o Hub: raios, sombras, foco e movimento */
+    --r-sm:8px;--r-md:12px;--r-lg:18px;
+    --shadow-1:0 1px 2px rgba(23,33,29,.05),0 2px 6px -2px rgba(23,33,29,.06);
+    --shadow-2:0 2px 4px rgba(23,33,29,.04),0 12px 24px -10px rgba(23,33,29,.14);
+    --ring:0 0 0 3px color-mix(in srgb,var(--amber) 35%,transparent);
+    --ease:cubic-bezier(.2,.8,.2,1);--t-fast:.18s;--t-med:.32s;
+    --tr:background-color var(--t-med) var(--ease),border-color var(--t-med) var(--ease),color var(--t-med) var(--ease),box-shadow var(--t-med) var(--ease),transform var(--t-med) var(--ease),opacity var(--t-med) var(--ease);
+    --workbench:color-mix(in srgb,var(--bg) 55%,var(--paper));
   }
   :root[data-theme="dark"]{
-    --bg:#0A0F0D;--paper:#101614;--ink:#E8EEEC;--ink-soft:#92A49C;--line:#1D2623;--line-soft:#161D1A;
+    --bg:#0A0F0D;--paper:#101614;--ink:#E8EEEC;--ink-soft:#92A49C;--line:#26322D;--line-soft:#18201C;
+    --shadow-1:0 1px 2px rgba(0,0,0,.4);
+    --shadow-2:0 1px 0 rgba(255,255,255,.03) inset,0 12px 28px -12px rgba(0,0,0,.7);
+    --workbench:#0D1311;
     --teal:#49C4A1;--teal-dark:#8DE0C6;--teal-wash:#142E26;
     --amber:#EAA64B;--amber-wash:#332611;
     --plum:#B89EFA;--plum-wash:#281D40;
@@ -63,8 +77,10 @@
                 radial-gradient(600px 300px at 15% 10%, var(--glow2), transparent 70%);
     z-index: -1; pointer-events: none;
   }
-  button{ font-family: inherit; }
+  button,input,textarea{ font-family: inherit; }
+  button,a,label{ touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   :focus-visible{ outline: 2px solid var(--amber); outline-offset: 2px; }
+  ::selection{ background: color-mix(in srgb, var(--amber) 28%, transparent); }
 
   /* Scrollbar sutil apenas dentro dos painéis se a tela for muito baixa */
   ::-webkit-scrollbar { width: 5px; height: 5px; }
@@ -77,6 +93,7 @@
   .a-up{ animation: slideSpring 0.55s var(--spring) both; animation-delay: calc(var(--d,0)*1ms); }
   .a-down{ animation: fadeDown 0.45s var(--spring) both; }
   html.reduced-motion *, html.reduced-motion *::before, html.reduced-motion *::after { animation: none !important; transition: none !important; }
+  @media (prefers-reduced-motion: reduce){ *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
 
   /* ---------- Header Compacto ---------- */
   header.top{
@@ -96,9 +113,9 @@
     display: inline-flex; align-items: center; gap: 5px;
     font-size: 12.5px; font-weight: 700; color: var(--ink-soft); text-decoration: none;
     padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg);
-    transition: all 0.3s var(--spring);
+    transition: var(--tr);
   }
-  .nav-back:hover { color: var(--amber); border-color: var(--amber); transform: translateX(-2px); }
+  .nav-back:hover { color: var(--amber); border-color: var(--amber); background: var(--paper); transform: translateX(-2px); }
   .title-block{ display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .brand-eyebrow{
     font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
@@ -114,7 +131,7 @@
     display: inline-flex; align-items: center; gap: 7px;
     border: 1px solid var(--line); background: var(--paper); color: var(--ink);
     padding: 7px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
-    cursor: pointer; white-space: nowrap; transition: all 0.35s var(--spring);
+    cursor: pointer; white-space: nowrap; transition: var(--tr);
   }
   .btn-sm svg{ width: 15px; height: 15px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .btn-sm:hover{ background: var(--line-soft); transform: translateY(-1px); border-color: var(--amber); }
@@ -142,14 +159,21 @@
   .card {
     background: var(--paper);
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: var(--r-lg);
     padding: 16px 20px;
-    box-shadow: 0 8px 16px -8px rgba(0,0,0,0.05);
+    box-shadow: var(--shadow-2);
     display: flex;
     flex-direction: column;
     min-height: 0;
     overflow: hidden;
   }
+
+  /* Painel de saída: tom de bancada para separar entrada × resultado */
+  .card.card-output { background: var(--workbench); box-shadow: var(--shadow-1); }
+  .card-output #htmlOutput, .card-output .preview-box { background: var(--paper); border: 1px solid var(--line); }
+  .empty-state { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; color: var(--ink-soft); font-family: var(--sans); font-size: 13px; padding: 24px; }
+  .empty-state b { font-family: var(--serif); font-size: 17px; color: var(--ink); }
+  .empty-state kbd { font-family: var(--mono); font-size: 11px; background: var(--line-soft); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; color: var(--ink); }
 
   /* Cabeçalho interno do Formulário (Botão de Paginação no Canto Superior Direito) */
   .card-top-bar {
@@ -170,8 +194,10 @@
   .step-dots { display: flex; gap: 5px; }
   .step-dot {
     width: 8px; height: 8px; border-radius: 99px; background: var(--line);
-    transition: all 0.35s var(--spring); cursor: pointer;
+    transition: width var(--t-med) var(--ease), background-color var(--t-med) var(--ease); cursor: pointer;
+    border: 0; padding: 0;
   }
+  .step-dot:hover { background: var(--ink-soft); }
   .step-dot.active { width: 22px; background: var(--amber); }
   .step-label {
     font-family: var(--mono); font-size: 11px; font-weight: 800;
@@ -182,11 +208,11 @@
     background: var(--amber-wash); color: var(--amber);
     border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent);
     padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
-    cursor: pointer; transition: all 0.35s var(--spring);
+    cursor: pointer; transition: var(--tr);
   }
   .btn-page-switch:hover {
-    background: var(--amber); color: #fff; transform: translateY(-1px) scale(1.02);
-    box-shadow: 0 4px 10px color-mix(in srgb, var(--amber) 30%, transparent);
+    background: var(--amber); color: var(--paper); transform: translateY(-1px);
+    box-shadow: var(--shadow-1);
   }
   .btn-page-switch:active { transform: scale(0.95); }
 
@@ -220,6 +246,12 @@
   .form-group { margin: 0; display: flex; flex-direction: column; }
   .form-group.grow { flex: 1 1 auto; min-height: 75px; }
   .form-group label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+  .label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .label-note { font-weight: 400; color: var(--ink-soft); font-size: 11.5px; }
+  .char-count { font-family: var(--mono); font-size: 10.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .char-count.long { color: var(--amber); font-weight: 800; }
+  .dim-label { display: block; font-size: 11px; font-weight: 700; color: var(--ink); }
+  .dim-label input { margin-top: 3px; font-weight: 400; }
   .form-group .hint { font-size: 11px; color: var(--ink-soft); margin-top: 4px; display: block; line-height: 1.3; }
   
   .row-inline {
@@ -239,8 +271,9 @@
   input[type="text"]:focus, textarea:focus {
     border-color: var(--amber);
     background: var(--paper);
-    box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--amber) 15%, transparent);
+    box-shadow: var(--ring);
   }
+  input[type="text"]:disabled { cursor: not-allowed; }
   textarea { resize: none; min-height: 76px; line-height: 1.4; }
   .form-group.grow textarea { flex: 1 1 auto; height: 100%; min-height: 82px; }
 
@@ -252,10 +285,10 @@
   .seg-btn {
     border: none; background: transparent; padding: 5px 13px; border-radius: 999px;
     font-size: 12px; font-weight: 700; color: var(--ink-soft); cursor: pointer;
-    transition: all .3s var(--spring);
+    transition: var(--tr);
   }
   .seg-btn:hover { color: var(--ink); }
-  .seg-btn.active { background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .seg-btn.active { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-1); }
   .seg-btn.active[data-val="novo"] { color: var(--teal); background: var(--teal-wash); }
   .seg-btn.active[data-val="recondicionado"] { color: var(--amber); background: var(--amber-wash); }
 
@@ -264,9 +297,9 @@
   .btn-add-dim {
     background: var(--amber-wash); color: var(--amber); border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent);
     font-family: var(--mono); font-size: 10.5px; font-weight: 800; padding: 3px 9px;
-    border-radius: 7px; cursor: pointer; transition: all 0.3s var(--bounce);
+    border-radius: 7px; cursor: pointer; transition: var(--tr);
   }
-  .btn-add-dim:hover { background: var(--amber); color: #fff; transform: scale(1.05); }
+  .btn-add-dim:hover { background: var(--amber); color: var(--paper); }
   
   .dim-bloco {
     background: var(--bg); border: 1px solid var(--line); padding: 10px 12px;
@@ -278,7 +311,9 @@
   .btn-remover-bloco {
     background: var(--red-wash); border: none; color: var(--red); font-size: 11px;
     font-weight: 700; cursor: pointer; padding: 2px 7px; border-radius: 5px;
+    transition: var(--tr);
   }
+  .btn-remover-bloco:hover { background: var(--red); color: var(--paper); }
 
   /* Botões de Ação Fixos no Rodapé dos Cards */
   .actions {
@@ -288,16 +323,17 @@
   }
   .btn-primary {
     flex: 1; padding: 9px 16px; font-size: 13px; background-color: var(--amber);
-    color: #fff; border: none; border-radius: 10px; cursor: pointer; font-weight: 800;
-    transition: all 0.35s var(--spring); text-align: center;
+    color: var(--paper); border: none; border-radius: 10px; cursor: pointer; font-weight: 800;
+    transition: var(--tr); text-align: center;
     box-shadow: 0 4px 10px color-mix(in srgb, var(--amber) 25%, transparent);
   }
   .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 14px color-mix(in srgb, var(--amber) 35%, transparent); }
+  .btn-primary kbd { font-family: var(--mono); font-size: 10px; font-weight: 700; opacity: .75; margin-left: 6px; }
   .btn-primary:active { transform: scale(0.97); }
   .btn-secondary {
     padding: 9px 15px; font-size: 13px; background: var(--bg); color: var(--ink);
     border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 700;
-    transition: all 0.35s var(--spring);
+    transition: var(--tr);
   }
   .btn-secondary:hover { background: var(--line-soft); border-color: var(--amber); }
   .btn-secondary:active { transform: scale(0.97); }
@@ -310,10 +346,12 @@
   .tab-btn {
     background: var(--bg); border: 1px solid var(--line); padding: 6px 13px; border-radius: 999px;
     font-size: 12.5px; font-weight: 700; color: var(--ink-soft); cursor: pointer;
-    transition: all 0.3s var(--spring);
+    transition: var(--tr);
   }
   .tab-btn:hover { color: var(--ink); border-color: var(--amber); }
   .tab-btn.active { color: var(--amber); border-color: var(--amber); background: var(--amber-wash); }
+  .tab-status { margin-left: auto; font-size: 11px; color: var(--ink-soft); }
+  .tab-status.live { color: var(--teal); font-weight: 700; }
 
   .tab-content { display: none; flex: 1 1 auto; min-height: 0; }
   .tab-content.active { display: flex; flex-direction: column; }
@@ -331,7 +369,7 @@
   
   .aviso-validacao {
     display: none; margin-top: 8px; padding: 8px 12px; border-radius: 8px;
-    background: var(--amber-wash); border: 1px solid var(--amber); color: var(--amber);
+    background: var(--amber-wash); border: 1px solid var(--amber); border-left-width: 3px; color: var(--ink);
     font-size: 12px; font-weight: 700; flex: 0 0 auto;
   }
 
@@ -341,7 +379,7 @@
     background: var(--ink); color: var(--paper); padding: 9px 16px; border-radius: 10px;
     font-size: 12.5px; font-weight: 700; opacity: 0; pointer-events: none;
     box-shadow: 0 12px 24px -6px rgba(0,0,0,0.3);
-    transition: opacity .2s ease, transform .35s var(--spring); z-index: 100;
+    transition: opacity .2s ease, transform var(--t-med) var(--ease); z-index: 100;
   }
   .toast.show{ opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -379,7 +417,7 @@
       <div class="title-block">
         <span class="brand-eyebrow">Operacional</span>
         <h1>Formatador de Anúncios</h1>
-        <span class="subtitle">· Padronização HTML para ERP, Linx, TikTok e Magalu</span>
+        <span class="subtitle">Padronização HTML para ERP, Linx, TikTok e Magalu</span>
       </div>
     </div>
     <div>
@@ -397,10 +435,10 @@
       <div class="card-top-bar">
         <div class="step-indicator">
           <div class="step-dots">
-            <span class="step-dot active" id="dotPage1" onclick="irParaPagina(1)" title="Página 1"></span>
-            <span class="step-dot" id="dotPage2" onclick="irParaPagina(2)" title="Página 2"></span>
+            <button type="button" class="step-dot active" id="dotPage1" onclick="irParaPagina(1)" title="Página 1" aria-label="Ir para a página 1: Dados Principais"></button>
+            <button type="button" class="step-dot" id="dotPage2" onclick="irParaPagina(2)" title="Página 2" aria-label="Ir para a página 2: Complementos e SKU"></button>
           </div>
-          <span class="step-label" id="stepLabel">1/2 · Dados Principais</span>
+          <span class="step-label" id="stepLabel" aria-live="polite">1/2 · Dados Principais</span>
         </div>
         <button type="button" class="btn-page-switch" id="btnSwitchPage" onclick="alternarPagina()">
           Complementos &amp; SKU →
@@ -415,26 +453,26 @@
           <div class="form-page" id="page1">
             <div class="row-inline">
               <div class="form-group">
-                <label>Título do Produto</label>
-                <input type="text" id="tituloOrig" placeholder="Ex: PLACA MÃE ASUS PRIME A520M-E AM4 MATX DDR4">
+                <div class="label-row"><label for="tituloOrig">Título do Produto</label><span class="char-count" id="tituloCount" aria-live="polite">0 caracteres</span></div>
+                <input type="text" id="tituloOrig" name="titulo" autocomplete="off" placeholder="Ex: PLACA MÃE ASUS PRIME A520M-E AM4 MATX DDR4">
               </div>
               <div class="form-group">
-                <label>Condição</label>
-                <div class="segmented" id="condicaoSeg">
-                  <button type="button" class="seg-btn active" data-val="novo">Novo</button>
-                  <button type="button" class="seg-btn" data-val="recondicionado">Recond.</button>
+                <label id="condicaoLbl">Condição</label>
+                <div class="segmented" id="condicaoSeg" role="group" aria-labelledby="condicaoLbl">
+                  <button type="button" class="seg-btn active" data-val="novo" aria-pressed="true">Novo</button>
+                  <button type="button" class="seg-btn" data-val="recondicionado" aria-pressed="false" title="Recondicionado">Recond.</button>
                 </div>
               </div>
             </div>
 
             <div class="form-group grow">
-              <label>Descrição</label>
-              <textarea id="descOrig" placeholder="Cole o texto descritivo e comercial do produto..."></textarea>
+              <label for="descOrig">Descrição</label>
+              <textarea id="descOrig" name="descricao" placeholder="Cole o texto descritivo e comercial do produto…"></textarea>
             </div>
 
             <div class="form-group grow">
-              <label>Especificações <span style="font-weight:400; color:var(--ink-soft); font-size:11.5px;">("Chave: Valor" aplica negrito na chave)</span></label>
-              <textarea id="specsOrig" placeholder="Marca: Asus&#10;Modelo: Prime A520M-E&#10;Chipset: AMD A520..."></textarea>
+              <label for="specsOrig">Especificações <span class="label-note">(“Chave: Valor” aplica negrito; tabelas coladas com TAB viram “Chave: Valor”)</span></label>
+              <textarea id="specsOrig" name="especificacoes" placeholder="Marca: Asus&#10;Modelo: Prime A520M-E&#10;Chipset: AMD A520…"></textarea>
             </div>
           </div>
 
@@ -443,7 +481,7 @@
             <!-- Dimensões Dinâmicas -->
             <div class="form-group">
               <div class="dims-header">
-                <label style="margin-bottom:0;">Dimensões e Peso <span style="font-weight:400; color:var(--ink-soft);">(Opcional)</span></label>
+                <label style="margin-bottom:0;">Dimensões e Peso <span class="label-note">(Opcional)</span></label>
                 <button type="button" class="btn-add-dim" onclick="adicionarBlocoDimensao()">+ Item (Kit)</button>
               </div>
               
@@ -454,13 +492,13 @@
                     <button type="button" class="btn-remover-bloco" onclick="removerBlocoDimensao(this)">Remover</button>
                   </div>
                   <div class="form-group" style="margin-bottom: 8px; display:none;">
-                    <input type="text" class="dim-nome" placeholder="Nome do Item (Ex: Teclado, Mouse, Base...)">
+                    <input type="text" class="dim-nome" aria-label="Nome do item" autocomplete="off" placeholder="Nome do Item (Ex: Teclado, Mouse, Base…)">
                   </div>
                   <div class="input-grid">
-                    <div><label style="font-size:11px; margin-bottom:3px;">Altura (cm)</label><input type="text" class="dim-altura" placeholder="Ex: 5"></div>
-                    <div><label style="font-size:11px; margin-bottom:3px;">Compr. (cm)</label><input type="text" class="dim-comprimento" placeholder="Ex: 22"></div>
-                    <div><label style="font-size:11px; margin-bottom:3px;">Largura (cm)</label><input type="text" class="dim-largura" placeholder="Ex: 22"></div>
-                    <div><label style="font-size:11px; margin-bottom:3px;">Peso (kg/g)</label><input type="text" class="dim-peso" placeholder="Ex: 0,85"></div>
+                    <label class="dim-label">Altura (cm)<input type="text" class="dim-altura" inputmode="decimal" autocomplete="off" placeholder="Ex: 5"></label>
+                    <label class="dim-label">Compr. (cm)<input type="text" class="dim-comprimento" inputmode="decimal" autocomplete="off" placeholder="Ex: 22"></label>
+                    <label class="dim-label">Largura (cm)<input type="text" class="dim-largura" inputmode="decimal" autocomplete="off" placeholder="Ex: 22"></label>
+                    <label class="dim-label">Peso (kg/g)<input type="text" class="dim-peso" autocomplete="off" placeholder="Ex: 0,85"></label>
                   </div>
                 </div>
               </div>
@@ -468,58 +506,59 @@
 
             <!-- Itens Inclusos -->
             <div class="form-group grow">
-              <label>Itens Inclusos <span style="font-weight:400; color:var(--ink-soft); font-size:11.5px;">(Um por linha; marcadores removidos)</span></label>
-              <textarea id="itensOrig" placeholder="1 Placa-mãe&#10;2 Cabos SATA&#10;Manual do usuário..."></textarea>
+              <label for="itensOrig">Itens Inclusos <span class="label-note">(Um por linha; marcadores removidos)</span></label>
+              <textarea id="itensOrig" name="itens" placeholder="1 Placa-mãe&#10;2 Cabos SATA&#10;Manual do usuário…"></textarea>
             </div>
 
             <!-- Garantia + EAN + Anatel -->
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;" id="garantiaWrap">
               <div class="form-group">
-                <label>Garantia</label>
-                <input type="text" id="garantiaOrig" placeholder="Ex: 1 ano" value="1 ano">
+                <label for="garantiaOrig">Garantia</label>
+                <input type="text" id="garantiaOrig" name="garantia" autocomplete="off" placeholder="Ex: 1 ano" value="1 ano">
               </div>
               <div class="form-group">
-                <label>Código EAN</label>
-                <input type="text" id="eanOrig" placeholder="EAN">
+                <label for="eanOrig">Código EAN</label>
+                <input type="text" id="eanOrig" name="ean" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Ex: 7891234567890">
               </div>
               <div class="form-group">
-                <label>Anatel</label>
-                <input type="text" id="anatelOrig" placeholder="Homologação">
+                <label for="anatelOrig">Anatel</label>
+                <input type="text" id="anatelOrig" name="anatel" autocomplete="off" spellcheck="false" placeholder="Homologação">
               </div>
             </div>
 
             <!-- SKU / NAC -->
             <div class="form-group">
-              <label>Identificação SKU</label>
-              <input type="text" id="nacOrig" placeholder="Cole o SKU completo (Ex: NAC013738)">
-              <span class="hint">Inserido diretamente sem adição automática de prefixo.</span>
+              <label for="nacOrig">Identificação SKU</label>
+              <input type="text" id="nacOrig" name="sku" autocomplete="off" spellcheck="false" aria-describedby="nacHint" placeholder="Cole o SKU completo (Ex: NAC013738)">
+              <span class="hint" id="nacHint">Inserido diretamente sem adição automática de prefixo.</span>
             </div>
           </div>
 
         </div>
       </div>
 
-      <div class="aviso-validacao" id="avisoValidacao"></div>
+      <div class="aviso-validacao" id="avisoValidacao" role="alert"></div>
 
       <div class="actions">
-        <button type="button" class="btn-primary" onclick="processarHTML()">Formatar Descrição</button>
+        <button type="button" class="btn-primary" onclick="processarHTML()" title="Ctrl+Enter">Formatar Descrição<kbd aria-hidden="true">Ctrl+Enter</kbd></button>
         <button type="button" class="btn-secondary" onclick="limparCampos()">Limpar</button>
       </div>
     </div>
 
     <!-- COLUNA 2: RESULTADOS -->
-    <div class="card a-up" style="--d:110">
+    <div class="card card-output a-up" style="--d:110">
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('html')">&lt;/&gt; Código HTML</button>
-        <button class="tab-btn" onclick="switchTab('preview')">👁️ Visualização Real</button>
+        <button type="button" class="tab-btn active" onclick="switchTab('html')">&lt;/&gt; Código HTML</button>
+        <button type="button" class="tab-btn" onclick="switchTab('preview')">👁️ Visualização Real</button>
+        <span class="tab-status" id="liveStatus" aria-live="polite">Preview ao vivo após preencher o título</span>
       </div>
 
       <div id="tab-html" class="tab-content active">
-        <textarea id="htmlOutput" readonly placeholder="O HTML formatado aparecerá aqui..."></textarea>
+        <textarea id="htmlOutput" readonly aria-label="Código HTML gerado" placeholder="O HTML formatado aparecerá aqui…"></textarea>
       </div>
       <div id="tab-preview" class="tab-content">
         <div class="preview-box" id="previewOutput">
-          <span style="color: var(--ink-soft); font-size: 13px;">Nenhuma pré-visualização disponível.</span>
+          <div class="empty-state"><b>Nenhuma pré-visualização disponível.</b>Preencha o título para ver o anúncio ao vivo, ou use <kbd>Ctrl+Enter</kbd>.</div>
         </div>
       </div>
 
@@ -544,7 +583,7 @@
   </div>
 </footer>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 // --- GESTÃO DE TEMA ---
@@ -552,6 +591,7 @@ const themeToggleBtn = document.getElementById('themeToggle');
 function applyTheme(theme){
   document.documentElement.setAttribute('data-theme', theme);
   const isDark = theme === 'dark';
+  document.querySelector('meta[name="theme-color"]').content = isDark ? '#0A0F0D' : '#F7F6F3';
   themeToggleBtn.innerHTML = isDark
     ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Modo claro'
     : '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Modo escuro';
@@ -599,8 +639,8 @@ let condicaoAtual = 'novo';
 document.getElementById('condicaoSeg').addEventListener('click', (e) => {
   const btn = e.target.closest('.seg-btn');
   if(!btn) return;
-  document.querySelectorAll('#condicaoSeg .seg-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  document.querySelectorAll('#condicaoSeg .seg-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+  btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true');
   condicaoAtual = btn.getAttribute('data-val');
   
   const garInput = document.getElementById('garantiaOrig');
@@ -641,13 +681,13 @@ function adicionarBlocoDimensao() {
       <button type="button" class="btn-remover-bloco" onclick="removerBlocoDimensao(this)">Remover</button>
     </div>
     <div class="form-group" style="margin-bottom: 8px;">
-      <input type="text" class="dim-nome" placeholder="Nome do Item (Ex: Teclado, Mouse, Receptor...)">
+      <input type="text" class="dim-nome" aria-label="Nome do item" autocomplete="off" placeholder="Nome do Item (Ex: Teclado, Mouse, Receptor…)">
     </div>
     <div class="input-grid">
-      <div><label style="font-size:11px; margin-bottom:3px;">Altura (cm)</label><input type="text" class="dim-altura" placeholder="Ex: 5"></div>
-      <div><label style="font-size:11px; margin-bottom:3px;">Compr. (cm)</label><input type="text" class="dim-comprimento" placeholder="Ex: 22"></div>
-      <div><label style="font-size:11px; margin-bottom:3px;">Largura (cm)</label><input type="text" class="dim-largura" placeholder="Ex: 22"></div>
-      <div><label style="font-size:11px; margin-bottom:3px;">Peso (kg/g)</label><input type="text" class="dim-peso" placeholder="Ex: 0,85"></div>
+      <label class="dim-label">Altura (cm)<input type="text" class="dim-altura" inputmode="decimal" autocomplete="off" placeholder="Ex: 5"></label>
+      <label class="dim-label">Compr. (cm)<input type="text" class="dim-comprimento" inputmode="decimal" autocomplete="off" placeholder="Ex: 22"></label>
+      <label class="dim-label">Largura (cm)<input type="text" class="dim-largura" inputmode="decimal" autocomplete="off" placeholder="Ex: 22"></label>
+      <label class="dim-label">Peso (kg/g)<input type="text" class="dim-peso" autocomplete="off" placeholder="Ex: 0,85"></label>
     </div>
   `;
   container.appendChild(div);
@@ -699,7 +739,7 @@ function formatarTituloCase(texto) {
   }).join(' ');
 }
 
-function processarHTML() {
+function processarHTML(silencioso) {
   const tituloEl = document.getElementById('tituloOrig');
   const tituloInput = tituloEl.value.trim();
   const descInput = document.getElementById('descOrig').value;
@@ -843,6 +883,7 @@ function processarHTML() {
   // Saída
   document.getElementById('htmlOutput').value = html;
   document.getElementById('previewOutput').innerHTML = html;
+  if (!silencioso) showToast('Descrição formatada.');
 }
 
 // --- FUNÇÕES UTILITÁRIAS ---
@@ -850,34 +891,23 @@ function limparCampos() {
   document.getElementById('tituloOrig').value = '';
   document.getElementById('descOrig').value = '';
   document.getElementById('specsOrig').value = '';
-  document.getElementById('containerDims').innerHTML = `
-    <div class="dim-bloco" data-index="0">
-      <div class="dim-bloco-topo" style="display:none;">
-        <span class="dim-bloco-titulo">Item 1</span>
-        <button type="button" class="btn-remover-bloco" onclick="removerBlocoDimensao(this)">Remover</button>
-      </div>
-      <div class="form-group" style="margin-bottom: 8px; display:none;">
-        <input type="text" class="dim-nome" placeholder="Nome do Item (Ex: Teclado, Mouse, Base...)">
-      </div>
-      <div class="input-grid">
-        <div><label style="font-size:11px; margin-bottom:3px;">Altura (cm)</label><input type="text" class="dim-altura" placeholder="Ex: 5"></div>
-        <div><label style="font-size:11px; margin-bottom:3px;">Compr. (cm)</label><input type="text" class="dim-comprimento" placeholder="Ex: 22"></div>
-        <div><label style="font-size:11px; margin-bottom:3px;">Largura (cm)</label><input type="text" class="dim-largura" placeholder="Ex: 22"></div>
-        <div><label style="font-size:11px; margin-bottom:3px;">Peso (kg/g)</label><input type="text" class="dim-peso" placeholder="Ex: 0,85"></div>
-      </div>
-    </div>
-  `;
+  document.getElementById('containerDims').innerHTML = '';
+  adicionarBlocoDimensao();
   document.getElementById('itensOrig').value = '';
   document.getElementById('garantiaOrig').value = '1 ano';
   document.getElementById('eanOrig').value = '';
   document.getElementById('anatelOrig').value = '';
   document.getElementById('nacOrig').value = '';
   document.getElementById('htmlOutput').value = '';
-  document.getElementById('previewOutput').innerHTML = '<span style="color: var(--ink-soft); font-size: 13px;">Nenhuma pré-visualização disponível.</span>';
+  document.getElementById('previewOutput').innerHTML = '<div class="empty-state"><b>Nenhuma pré-visualização disponível.</b>Preencha o título para ver o anúncio ao vivo, ou use <kbd>Ctrl+Enter</kbd>.</div>';
   document.getElementById('avisoValidacao').style.display = 'none';
   condicaoAtual = 'novo';
   document.querySelectorAll('#condicaoSeg .seg-btn')[0].click();
   irParaPagina(1);
+  clearTimeout(rascunhoTimer);
+  localStorage.removeItem(CHAVE_RASCUNHO);
+  atualizarContador();
+  showToast('Campos limpos e rascunho apagado.');
 }
 
 function showToast(msg) {
@@ -892,6 +922,10 @@ function copiarTexto(elementId, label) {
   const el = document.getElementById(elementId);
   if(!el.value) {
     showToast('Nenhum conteúdo para copiar.');
+    return;
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(el.value).then(() => showToast(label + ' copiado para a área de transferência!'));
     return;
   }
   el.select();
@@ -920,6 +954,86 @@ function copiarRenderizado() {
     showToast('Texto simples copiado!');
   }
 }
+
+// --- RASCUNHO AUTOMÁTICO, PREVIEW AO VIVO, CONTADOR, COLAGEM TAB E ATALHOS ---
+const CHAVE_RASCUNHO = 'formatadorAnunciosRascunho';
+const CAMPOS_RASCUNHO = ['tituloOrig', 'descOrig', 'specsOrig', 'itensOrig', 'garantiaOrig', 'eanOrig', 'anatelOrig', 'nacOrig'];
+let rascunhoTimer, previewTimer;
+
+function salvarRascunho() {
+  const dados = { condicao: condicaoAtual, dims: [] };
+  CAMPOS_RASCUNHO.forEach(id => dados[id] = document.getElementById(id).value);
+  document.querySelectorAll('.dim-bloco').forEach(b => dados.dims.push(
+    ['nome', 'altura', 'comprimento', 'largura', 'peso'].map(k => b.querySelector('.dim-' + k).value)
+  ));
+  // Formulário no estado inicial (ex.: logo após Limpar) não gera rascunho
+  const vazio = dados.condicao === 'novo' && dados.dims.every(d => d.every(v => !v.trim()))
+    && CAMPOS_RASCUNHO.every(id => !dados[id].trim() || (id === 'garantiaOrig' && dados[id].trim() === '1 ano'));
+  try { vazio ? localStorage.removeItem(CHAVE_RASCUNHO) : localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify(dados)); } catch (e) {}
+}
+
+function restaurarRascunho() {
+  let dados;
+  try { dados = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO)); } catch (e) {}
+  if (!dados) return;
+  CAMPOS_RASCUNHO.forEach(id => { if (typeof dados[id] === 'string') document.getElementById(id).value = dados[id]; });
+  (dados.dims || []).forEach((vals, i) => {
+    if (i > 0) adicionarBlocoDimensao();
+    const b = document.querySelectorAll('.dim-bloco')[i];
+    ['nome', 'altura', 'comprimento', 'largura', 'peso'].forEach((k, j) => b.querySelector('.dim-' + k).value = vals[j] || '');
+  });
+  const seg = document.querySelector(`#condicaoSeg .seg-btn[data-val="${dados.condicao}"]`);
+  if (seg) seg.click();
+  if (document.getElementById('tituloOrig').value.trim()) { processarHTML(true); showToast('Rascunho restaurado.'); }
+}
+
+function atualizarContador() {
+  const t = document.getElementById('tituloOrig').value.trim();
+  const n = t ? (t + (condicaoAtual === 'recondicionado' ? ' - Recondicionado' : '')).length : 0;
+  const el = document.getElementById('tituloCount');
+  el.textContent = n + (n === 1 ? ' caractere' : ' caracteres');
+  el.classList.toggle('long', n > 60); // shortcut: 60 = limite mais comum de título em marketplace; ajustar se o canal exigir outro
+}
+
+function aoEditar() {
+  atualizarContador();
+  clearTimeout(rascunhoTimer); rascunhoTimer = setTimeout(salvarRascunho, 400);
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => {
+    const ativo = !!document.getElementById('tituloOrig').value.trim();
+    if (ativo) processarHTML(true);
+    const st = document.getElementById('liveStatus');
+    st.textContent = ativo ? '● Preview ao vivo' : 'Preview ao vivo após preencher o título';
+    st.classList.toggle('live', ativo);
+  }, 250);
+}
+
+// Delegação cobre também os blocos de kit criados dinamicamente
+document.getElementById('page1').closest('.card').addEventListener('input', aoEditar);
+document.getElementById('condicaoSeg').addEventListener('click', () => setTimeout(aoEditar));
+document.getElementById('containerDims').addEventListener('click', e => { if (e.target.closest('.btn-remover-bloco')) aoEditar(); });
+document.querySelector('.btn-add-dim').addEventListener('click', aoEditar);
+
+// Tabela colada (Excel/PDF/site) com TAB vira "Chave: Valor"
+document.getElementById('specsOrig').addEventListener('paste', e => {
+  const txt = (e.clipboardData || window.clipboardData).getData('text');
+  if (!txt.includes('\t')) return;
+  e.preventDefault();
+  const linhas = txt.split(/\r?\n/).map(l => l.split('\t').map(c => c.trim()).filter(Boolean))
+    .filter(c => c.length).map(c => c.length > 1 ? c[0].replace(/:$/, '') + ': ' + c.slice(1).join(' ') : c[0]);
+  const ta = e.target;
+  ta.setRangeText(linhas.join('\n'), ta.selectionStart, ta.selectionEnd, 'end');
+  ta.dispatchEvent(new Event('input', { bubbles: true }));
+  showToast(linhas.length + ' linhas convertidas para "Chave: Valor".');
+});
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); processarHTML(); }
+  else if (e.key === 'Escape') { document.getElementById('avisoValidacao').style.display = 'none'; document.getElementById('toast').classList.remove('show'); }
+});
+
+restaurarRascunho();
+atualizarContador();
 </script>
 </body>
 </html>

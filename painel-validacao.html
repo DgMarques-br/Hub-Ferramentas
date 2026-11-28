@@ -1,106 +1,206 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agente Validador</title>
+<title>Painel de Validação · Hub</title>
 <link rel="icon" type="image/png" href="img/Logotipo.png">
+<meta name="theme-color" content="#F7F6F3">
+<script>
+  const storedTheme = localStorage.getItem('sapCatalogTheme');
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const initialTheme = storedTheme || (prefersDark ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', initialTheme);
+  document.querySelector('meta[name="theme-color"]').content = initialTheme === 'dark' ? '#0A0F0D' : '#F7F6F3';
+  if(localStorage.getItem('hubReducedMotion') === 'true') document.documentElement.classList.add('reduced-motion');
+</script>
 <style>
+  /* Tokens partilhados com o Hub; acento desta ferramenta = plum (ação) + teal (concluído) */
   :root{
-    --bg: #EEF0EF; --paper: #FFFFFF; --ink: #17211D; --ink-soft: #576159;
-    --line: #DADFDA; --line-soft: #E7EAE6; --teal: #1F6F5C;
-    --teal-dark: #164F42; --teal-wash: #E4F0EC;
-    --plum: #5B4B8A; --plum-wash: #ECE8F5; --radius: 10px;
-    --amber: #B9762D; --amber-wash: #F7ECDE;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --bg:#F7F6F3;--paper:#FFFFFF;--ink:#17211D;--ink-soft:#5F6B64;--line:#E8EBE9;--line-soft:#F0F2F1;
+    --teal:#1F6F5C;--teal-dark:#164F42;--teal-wash:#E4F0EC;
+    --amber:#A9530B;--amber-wash:#FDEFE3;
+    --plum:#67549C;--plum-wash:#ECE8F5;
+    --blue:#2563EB;--blue-wash:#EAF2FF;
+    --red:#C5221F;--red-wash:#FCE8E6;
+    --radius:12px;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Consolas,"Liberation Mono",Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Iowan Old Style","Palatino Linotype","Book Antiqua",serif;
+    --r-sm:8px;--r-md:12px;--r-lg:18px;
+    --shadow-1:0 1px 2px rgba(23,33,29,.05),0 2px 6px -2px rgba(23,33,29,.06);
+    --shadow-2:0 2px 4px rgba(23,33,29,.04),0 12px 24px -10px rgba(23,33,29,.14);
+    --acc:var(--plum);--acc-wash:var(--plum-wash);
+    --ring:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent);
+    --ease:cubic-bezier(.2,.8,.2,1);--t-fast:.18s;--t-med:.32s;
+    --tr:background-color var(--t-med) var(--ease),border-color var(--t-med) var(--ease),color var(--t-med) var(--ease),box-shadow var(--t-med) var(--ease),transform var(--t-med) var(--ease),opacity var(--t-med) var(--ease);
+    color-scheme:light;
   }
   :root[data-theme="dark"]{
-    --bg: #11201B; --paper: #16231E; --ink: #E8EEEC; --ink-soft: #92A49C;
-    --line: #233830; --line-soft: #1D2D27; --teal: #3FB492;
-    --teal-dark: #7FDDBE; --teal-wash: #1B3830;
-    --plum: #C2B0EC; --plum-wash: #2B2440;
-    --amber: #E3A95D; --amber-wash: #39301A;
+    --bg:#0A0F0D;--paper:#101614;--ink:#E8EEEC;--ink-soft:#92A49C;--line:#26322D;--line-soft:#18201C;
+    --teal:#49C4A1;--teal-dark:#8DE0C6;--teal-wash:#142E26;
+    --amber:#EAA64B;--amber-wash:#332611;
+    --plum:#B89EFA;--plum-wash:#281D40;
+    --blue:#60A5FA;--blue-wash:#172554;
+    --red:#FA7970;--red-wash:#3C1E1A;
+    --shadow-1:0 1px 2px rgba(0,0,0,.4);
+    --shadow-2:0 1px 0 rgba(255,255,255,.03) inset,0 12px 28px -12px rgba(0,0,0,.7);
+    color-scheme:dark;
   }
-  body{ background: var(--bg); color: var(--ink); font-family: var(--sans); margin:0; padding:0; transition: background .15s ease, color .15s ease; }
-  header.top{ background: var(--paper); border-bottom: 1px solid var(--line); }
-  .top-inner{ max-width: 1180px; margin: 0 auto; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; }
-  h1{ margin: 0; font-size: 24px; }
-  main{ max-width: 1180px; margin: 0 auto; padding: 32px 24px; }
 
-  .control-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); flex-wrap: wrap; gap: 20px;}
-  .stats-info h2 { margin: 0 0 8px; font-size: 20px; }
-  .stats-info p { margin: 0; color: var(--ink-soft); font-size: 14px; font-weight: 600; }
-  
-  .actions-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:var(--bg); color:var(--ink); font-family:var(--sans); min-height:100vh; -webkit-font-smoothing:antialiased; }
+  body{ display:flex; flex-direction:column; transition:background-color .3s ease, color .3s ease; }
+  button{ font-family:inherit; }
+  button,a{ touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  :focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
 
-  .btn-acao { background: var(--plum); color: #fff; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px;}
-  .btn-acao:hover { opacity: 0.9; transform: scale(1.02); }
-  .btn-acao:disabled { background: var(--line); color: var(--ink-soft); cursor: not-allowed; transform: none; }
-  
-  .btn-pausa { background: var(--amber); color: #fff; }
-  .btn-cancela { background: transparent; color: var(--ink-soft); border: 1.5px solid var(--line); }
-  .btn-cancela:hover { border-color: #ff4d4d; color: #ff4d4d; background: transparent; }
+  @keyframes fadeUp{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:none; } }
+  @keyframes fadeDown{ from{ opacity:0; transform:translateY(-10px); } to{ opacity:1; transform:none; } }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @keyframes pulse{ 50%{ opacity:.6; } }
+  .a-up{ animation:fadeUp .5s var(--ease) both; animation-delay:calc(var(--d,0)*1ms); }
+  .a-down{ animation:fadeDown .45s var(--ease) both; }
+  html.reduced-motion *, html.reduced-motion *::before, html.reduced-motion *::after{ animation:none !important; transition:none !important; }
+  @media (prefers-reduced-motion: reduce){ *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
 
+  /* ---------- Header compacto (padrão das subpáginas) ---------- */
+  header.top{ background:var(--paper); border-bottom:1px solid var(--line); }
+  .top-inner{ max-width:1180px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .header-left{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; min-width:0; }
+  .nav-back{
+    display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; color:var(--ink-soft);
+    text-decoration:none; padding:6px 10px; border-radius:var(--r-sm); border:1px solid var(--line); background:var(--bg); transition:var(--tr);
+  }
+  .nav-back:hover{ color:var(--acc); border-color:var(--acc); background:var(--paper); transform:translateX(-2px); }
+  .title-block{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; min-width:0; }
+  .brand-eyebrow{
+    font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--acc); font-weight:800; background:var(--acc-wash); padding:3px 8px; border-radius:6px;
+  }
+  h1{ font-family:var(--serif); font-size:22px; line-height:1.1; margin:0; letter-spacing:-.02em; font-weight:800; text-wrap:balance; }
+  .subtitle{ margin:0; color:var(--ink-soft); font-size:12.5px; }
   .theme-toggle{
-    display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--line);
-    background: var(--bg); color: var(--ink-soft); padding: 8px 14px; border-radius: 999px;
-    font-size: 13px; font-weight: 600; font-family: var(--sans); cursor: pointer; white-space: nowrap;
-    transition: background .15s ease, color .15s ease, border-color .15s ease;
+    display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--paper); color:var(--ink);
+    padding:7px 13px; border-radius:10px; font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap; transition:var(--tr);
   }
-  .theme-toggle:hover{ border-color: var(--teal); color: var(--ink); }
+  .theme-toggle:hover{ background:var(--line-soft); border-color:var(--acc); transform:translateY(-1px); }
 
-  .grid-abas { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
-  .aba-card { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 20px; position: relative; overflow: hidden; transition: 0.3s;}
-  .aba-card.validando { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal-wash); }
-  
-  .aba-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .aba-title { font-size: 16px; font-weight: 700; }
-  .aba-status { font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 99px; background: var(--line-soft); color: var(--ink-soft); }
-  .aba-status.active { background: var(--plum-wash); color: var(--plum); animation: pulse 1.5s infinite; }
-  .aba-status.done { background: var(--teal-wash); color: var(--teal-dark); }
+  main{ flex:1 0 auto; width:100%; max-width:1180px; margin:0 auto; padding:20px 24px 48px; }
 
-  .progress-bg { background: var(--line); height: 10px; border-radius: 99px; width: 100%; overflow: hidden; margin-bottom: 8px; }
-  .progress-fill { background: var(--teal); height: 100%; width: 0%; border-radius: 99px; transition: width 0.5s ease-out; }
-  .progress-text { font-size: 13px; color: var(--ink-soft); font-weight: 600; text-align: right; }
+  /* ---------- Barra de controlo ---------- */
+  .control-card{
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg); padding:18px 20px; box-shadow:var(--shadow-2);
+    display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; margin-bottom:20px;
+  }
+  .stats-info h2{ margin:0 0 4px; font-family:var(--serif); font-size:19px; font-weight:800; }
+  .stats-info p{ margin:0; color:var(--ink-soft); font-size:13px; font-weight:600; }
+  .resumo{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .kpi{ background:var(--bg); border:1px solid var(--line); border-radius:var(--r-md); padding:8px 12px; min-width:120px; }
+  .kpi b{ display:block; font-size:18px; font-variant-numeric:tabular-nums; }
+  .kpi span{ font-size:11.5px; color:var(--ink-soft); font-weight:600; }
+  .kpi.ok b{ color:var(--teal); }
 
-  .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 1s linear infinite; display: none; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes pulse { 50% { opacity: 0.6; } }
-  
-  #loadingInicial { text-align: center; padding: 40px; color: var(--ink-soft); font-weight: bold; font-size: 16px; }
-  .nav-back { text-decoration: none; color: var(--ink-soft); font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
-  .nav-back:hover { color: var(--ink); }
+  .actions-group{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .btn-acao{
+    background:var(--acc); color:var(--paper); border:none; padding:11px 20px; border-radius:10px; font-weight:800; font-size:13.5px;
+    cursor:pointer; transition:var(--tr); display:inline-flex; align-items:center; gap:8px;
+    box-shadow:0 4px 10px color-mix(in srgb,var(--acc) 25%,transparent);
+  }
+  .btn-acao:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 6px 14px color-mix(in srgb,var(--acc) 35%,transparent); }
+  .btn-acao:active:not(:disabled){ transform:scale(.97); }
+  .btn-acao:disabled{ background:var(--line); color:var(--ink-soft); cursor:not-allowed; box-shadow:none; }
+  .btn-pausa{ background:var(--amber); box-shadow:0 4px 10px color-mix(in srgb,var(--amber) 25%,transparent); }
+  .btn-cancela{ background:var(--paper); color:var(--ink-soft); border:1px solid var(--line); box-shadow:none; }
+  .btn-cancela:hover:not(:disabled){ border-color:var(--red); color:var(--red); background:var(--red-wash); box-shadow:none; }
+  .spinner{ width:14px; height:14px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:spin 1s linear infinite; display:none; }
+
+  /* ---------- Cards por aba ---------- */
+  .grid-abas{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
+  .aba-card{
+    background:var(--paper); border:1px solid var(--line); border-left:4px solid var(--line); border-radius:var(--r-md);
+    padding:16px 18px; position:relative; box-shadow:var(--shadow-1); transition:var(--tr);
+  }
+  .aba-card.is-done{ border-left-color:var(--teal); }
+  .aba-card.validando{ border-color:var(--acc); border-left-color:var(--acc); box-shadow:var(--ring),var(--shadow-2); }
+  .aba-header{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+  .aba-title{ font-size:15px; font-weight:700; overflow-wrap:anywhere; min-width:0; }
+  .aba-status{ font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:99px; background:var(--line-soft); color:var(--ink-soft); white-space:nowrap; display:inline-flex; align-items:center; gap:6px; }
+  .aba-status::before{ content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
+  .aba-status.active{ background:var(--acc-wash); color:var(--acc); animation:pulse 1.5s infinite; }
+  .aba-status.done{ background:var(--teal-wash); color:var(--teal); }
+  .aba-status.erro{ background:var(--red-wash); color:var(--red); }
+
+  .progress-bg{ background:var(--line-soft); height:8px; border-radius:99px; width:100%; overflow:hidden; margin-bottom:8px; }
+  .progress-fill{ background:var(--acc); height:100%; width:0%; border-radius:99px; transition:width .5s ease-out; }
+  .aba-card.is-done .progress-fill{ background:var(--teal); }
+  .progress-text{ font-size:12.5px; color:var(--ink-soft); font-weight:600; text-align:right; font-variant-numeric:tabular-nums; }
+
+  #loadingInicial{ text-align:center; padding:48px 20px; color:var(--ink-soft); font-weight:700; font-size:14.5px; border:1.5px dashed var(--line); border-radius:var(--r-lg); background:var(--paper); }
+  #loadingInicial.erro{ color:var(--red); border-color:var(--red); background:var(--red-wash); }
+
+  .footer-bar{ flex:0 0 auto; max-width:1180px; width:100%; margin:0 auto; padding:0 24px; }
+  .footer-inner{ border-top:1px solid var(--line); display:flex; align-items:center; gap:10px; padding:10px 0 14px; font-size:11.5px; color:var(--ink-soft); flex-wrap:wrap; }
+  .footer-inner b{ color:var(--ink); font-weight:700; }
+  .vsep{ width:1px; height:12px; background:var(--line); }
+  .footer-right{ margin-left:auto; font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; display:flex; gap:10px; align-items:center; font-weight:700; }
+
+  @media (max-width:640px){
+    .subtitle{ display:none; }
+    .control-card{ flex-direction:column; align-items:stretch; }
+    .actions-group{ width:100%; }
+    .btn-acao{ flex:1; justify-content:center; }
+    .grid-abas{ grid-template-columns:1fr; }
+  }
 </style>
 </head>
 <body>
 
 <header class="top">
-  <div class="top-inner">
-    <a href="index.html" class="nav-back">← Voltar ao Hub</a>
-    <h1>Validação de Links</h1>
-    <button class="theme-toggle" id="themeToggle" type="button">🌙 Modo escuro</button>
+  <div class="top-inner a-down">
+    <div class="header-left">
+      <a href="index.html" class="nav-back">← Hub</a>
+      <div class="title-block">
+        <span class="brand-eyebrow">Validação</span>
+        <h1>Validação de Links</h1>
+        <span class="subtitle">Robô de verificação em lote por aba do catálogo</span>
+      </div>
+    </div>
+    <div>
+      <button class="theme-toggle" id="themeToggle" type="button">🌙 Modo escuro</button>
+    </div>
   </div>
 </header>
 
 <main>
-  <div class="control-card">
+  <div class="control-card a-up">
     <div class="stats-info">
       <h2>Status Global do Catálogo</h2>
-      <p id="txtUltimaExecucao">Última validação: A verificar...</p>
+      <p id="txtUltimaExecucao" aria-live="polite">Última validação: a verificar…</p>
+      <div class="resumo" id="resumo" aria-live="polite"></div>
     </div>
-    
+
     <div class="actions-group" id="grupoBotoes">
-      <button class="btn-acao" id="btnPrincipal" onclick="controlarExecucao()" disabled>
-        <div class="spinner" id="btnSpinner"></div>
-        <span id="btnText">Aguarde...</span>
+      <button type="button" class="btn-acao" id="btnPrincipal" onclick="controlarExecucao()" disabled>
+        <span class="spinner" id="btnSpinner" aria-hidden="true"></span>
+        <span id="btnText">Aguarde…</span>
       </button>
-      <button class="btn-acao btn-cancela" id="btnCancelar" onclick="cancelarAutomacao()" style="display: none;">Cancelar</button>
+      <button type="button" class="btn-acao btn-cancela" id="btnCancelar" onclick="cancelarAutomacao()" style="display: none;">Cancelar</button>
     </div>
   </div>
 
-  <div id="loadingInicial">🔍 A carregar dados do catálogo...</div>
+  <div id="loadingInicial" role="status">🔍 A carregar dados do catálogo…</div>
   <div class="grid-abas" id="gridAbas"></div>
 </main>
+
+<footer class="footer-bar">
+  <div class="footer-inner">
+    <b>Central de Ferramentas</b>
+    <span class="vsep"></span>
+    <span>O progresso fica guardado; pode sair e voltar.</span>
+    <div class="footer-right"><span>Uso interno</span><span class="vsep"></span><span>QA</span></div>
+  </div>
+</footer>
 
 <script>
   // Mantenha a sua URL da API do Google Apps Script aqui
@@ -111,14 +211,36 @@
   let abaIndexAtual = 0;
   let loopAtivo = false;
 
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const fmt = n => Number(n || 0).toLocaleString('pt-BR');
+
+  // Resumo no topo: recalculado a partir de listaAbas sempre que há progresso
+  function atualizarResumo() {
+    const total = listaAbas.reduce((s, a) => s + (Number(a.total) || 0), 0);
+    const feitos = listaAbas.reduce((s, a) => s + (Number(a.concluidos) || 0), 0);
+    const abasOk = listaAbas.filter(a => a.pendentes === 0).length;
+    const pct = total ? Math.round(feitos / total * 100) : 0;
+    document.getElementById('resumo').innerHTML =
+      `<div class="kpi"><b>${pct}%</b><span>do catálogo verificado</span></div>` +
+      `<div class="kpi"><b>${fmt(feitos)} / ${fmt(total)}</b><span>links verificados</span></div>` +
+      `<div class="kpi ok"><b>${abasOk} / ${listaAbas.length}</b><span>abas concluídas</span></div>`;
+  }
+
+  function atualizarBarra(idx, d) {
+    const bar = document.getElementById(`bar-${idx}`);
+    document.getElementById(`fill-${idx}`).style.width = `${d.percentual}%`;
+    if (bar) bar.setAttribute('aria-valuenow', d.percentual);
+    document.getElementById(`text-${idx}`).innerText = `${fmt(d.concluidos)} / ${fmt(d.total)} links verificados (${d.percentual}%)`;
+  }
+
   // Gestão de Tema Escuro/Claro idêntica ao Index
   const themeToggleBtn = document.getElementById('themeToggle');
   function applyTheme(theme){
     document.documentElement.setAttribute('data-theme', theme);
+    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0A0F0D' : '#F7F6F3';
     themeToggleBtn.textContent = theme === 'dark' ? '☀️ Modo claro' : '🌙 Modo escuro';
   }
-  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  applyTheme(localStorage.getItem('sapCatalogTheme') || (prefersDark ? 'dark' : 'light'));
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
 
   themeToggleBtn.addEventListener('click', () => {
     const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -135,6 +257,7 @@
       listaAbas = data.abas;
       
       renderizarPainel();
+      atualizarResumo();
       
       const btn = document.getElementById('btnPrincipal');
       btn.disabled = false;
@@ -149,7 +272,10 @@
       }
 
     } catch(e) {
-      document.getElementById('loadingInicial').innerText = "❌ Erro ao conectar com o Google Sheets.";
+      const el = document.getElementById('loadingInicial');
+      el.classList.add('erro');
+      el.innerText = "❌ Erro ao conectar com o Google Sheets. Verifique a internet e recarregue a página.";
+      document.getElementById('btnText').innerText = "Indisponível";
     }
   }
 
@@ -160,19 +286,19 @@
     listaAbas.forEach((aba, index) => {
       let isDone = aba.pendentes === 0;
       let statusClass = isDone ? "done" : "";
-      let statusText = isDone ? "✅ 100% Concluído" : "Aguardando...";
+      let statusText = isDone ? "100% Concluído" : "Aguardando";
 
       grid.innerHTML += `
-        <div class="aba-card" id="card-${index}">
+        <div class="aba-card ${isDone ? 'is-done' : ''}" id="card-${index}">
           <div class="aba-header">
-            <div class="aba-title">${aba.aba}</div>
+            <div class="aba-title">${esc(aba.aba)}</div>
             <div class="aba-status ${statusClass}" id="status-${index}">${statusText}</div>
           </div>
-          <div class="progress-bg">
+          <div class="progress-bg" id="bar-${index}" role="progressbar" aria-label="Progresso de ${esc(aba.aba)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Number(aba.percentual) || 0}">
             <div class="progress-fill" id="fill-${index}" style="width: ${aba.percentual}%;"></div>
           </div>
           <div class="progress-text" id="text-${index}">
-            ${aba.concluidos} / ${aba.total} links verificados (${aba.percentual}%)
+            ${fmt(aba.concluidos)} / ${fmt(aba.total)} links verificados (${aba.percentual}%)
           </div>
         </div>
       `;
@@ -225,7 +351,7 @@
       
       cardEl.classList.add('validando');
       statusEl.className = "aba-status active";
-      statusEl.innerText = "⚙️ A validar lote...";
+      statusEl.innerText = "A validar lote…";
 
       while (abaAtual.pendentes > 0 && loopAtivo) {
         try {
@@ -236,19 +362,23 @@
           abaAtual.concluidos = newData.concluidos;
           abaAtual.percentual = newData.percentual;
 
-          document.getElementById(`fill-${idCard}`).style.width = `${newData.percentual}%`;
-          document.getElementById(`text-${idCard}`).innerText = `${newData.concluidos} / ${newData.total} links verificados (${newData.percentual}%)`;
+          atualizarBarra(idCard, newData);
+          listaAbas[idCard].pendentes = newData.pendentes; listaAbas[idCard].concluidos = newData.concluidos; listaAbas[idCard].percentual = newData.percentual;
+          atualizarResumo();
+          if (statusEl.classList.contains('erro')) { statusEl.className = "aba-status active"; statusEl.innerText = "A validar lote…"; }
 
         } catch(e) {
-          statusEl.innerText = "⚠️ Erro temporário. A tentar de novo...";
+          statusEl.className = "aba-status erro";
+          statusEl.innerText = "Erro temporário, a tentar de novo…";
           await new Promise(r => setTimeout(r, 2000)); 
         }
       }
 
       if (loopAtivo) {
         cardEl.classList.remove('validando');
+        cardEl.classList.add('is-done');
         statusEl.className = "aba-status done";
-        statusEl.innerText = "✅ 100% Concluído";
+        statusEl.innerText = "100% Concluído";
       }
     }
 
@@ -299,6 +429,12 @@
     document.querySelectorAll('.aba-card').forEach(c => c.classList.remove('validando'));
     window.location.reload(); // Recarrega para limpar os estados visuais pendentes
   }
+
+  // Ctrl+Enter = botão principal (iniciar/pausar/continuar); o início continua a pedir confirmação
+  document.addEventListener('keydown', e => {
+    const btn = document.getElementById('btnPrincipal');
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !btn.disabled) { e.preventDefault(); controlarExecucao(); }
+  });
 </script>
 </body>
 </html>
