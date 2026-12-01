@@ -55,6 +55,19 @@ Buscador unificado local de tabelas estruturais do SAP.
 
 ---
 
+### 4.1. 🛡️ Produtos Homologados Anatel (`consulta-anatel.html`)
+Consulta local e instantânea da planilha oficial de produtos homologados da Anatel.
+
+- **Carregamento automático:** procura `Produtos_Homologados_Anatel.csv` (ou `.xlsx`/`.xls`) na raiz do projeto ou em `dados/`. Os caminhos ficam em `CONFIG.candidates`, no início do script da página.
+- **Atualização pelo navegador:** botão *Atualizar planilha* ou arrastar e soltar um `.csv`/`.xlsx`/`.xls`; os dados ficam salvos no **IndexedDB**, e as visitas seguintes abrem sem baixar de novo. Se o arquivo da pasta do projeto mudar, ele é baixado e processado de novo automaticamente.
+- **Desempenho:** leitura, indexação e busca rodam em um **Web Worker** (PapaParse / SheetJS), com barra de progresso. Detecta o separador (`;`, `,`, tab) e a codificação (UTF-8 ou ISO-8859-1/Windows-1252).
+- **Busca inteligente:** ignora maiúsculas, acentos, traços e pontuação (`123452600001` encontra `12345-26-00001`), aceita vários termos e ordena primeiro os resultados que batem exatamente com o nº de homologação, o modelo ou o nome comercial.
+- **Filtros rápidos:** detectados automaticamente nas colunas categóricas (Situação, Categoria, Tipo, País…).
+- **Ficha completa:** mostra **todas** as colunas da planilha com os nomes e valores originais, com botão de cópia por campo e cópia do registro completo (texto ou JSON). Também permite exportar os resultados filtrados em CSV.
+- **Rodar localmente:** a leitura automática da pasta exige um servidor (ex.: `python -m http.server` e acessar `http://localhost:8000/consulta-anatel.html`). Abrindo via `file://`, use a importação manual.
+
+---
+
 ### 5. 🔗 Validador / Buscador de Links (`buscador-links.html`)
 Ferramenta para validação, organização e gerenciamento rápido de URLs e links úteis da operação.
 
@@ -84,6 +97,8 @@ Hub-Ferramentas/
 ├── PADRÃO-DE-DESCRIÇÃO.txt  # Regras de negócio restritas consumidas pela IA
 ├── formatador-anuncios.html # Gerador e formatador manual de anúncios HTML
 ├── catalogo-busca-sap.html  # Buscador de tabelas e hierarquias do SAP
+├── consulta-anatel.html     # Consulta de produtos homologados Anatel
+├── Produtos_Homologados_Anatel.csv # Planilha oficial da Anatel (lida automaticamente)
 ├── buscador-links.html      # Validador e gerenciador de links
 ├── dashboard-metricas.html  # Dashboard de métricas e KPIs operacionais
 └── README.md                # Documentação do repositório
