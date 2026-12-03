@@ -222,6 +222,40 @@
   .sources-list a{ color:var(--acc); text-decoration:none; font-weight:700; }
   .sources-list a:hover{ text-decoration:underline; }
 
+  /* Botão discreto de modo de busca (⚡ automático / 🔎 conferência) */
+  .btn-modo{
+    flex:0 0 auto; width:40px; padding:0; border:1px solid var(--line); background:var(--paper); border-radius:10px;
+    font-size:16px; line-height:1; cursor:pointer; transition:var(--tr);
+  }
+  .btn-modo:hover{ border-color:var(--acc); background:var(--line-soft); transform:translateY(-1px); }
+  .btn-modo:active{ transform:scale(.95); }
+  .btn-modo[aria-pressed="true"]{ border-color:var(--acc); background:var(--acc-wash); }
+
+  /* Aba de conferência de fontes */
+  .tab-btn[hidden]{ display:none; }
+  .conf-box{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:10px; }
+  .conf-head{ display:flex; align-items:center; gap:10px; font-size:12px; color:var(--ink-soft); }
+  .conf-head b{ color:var(--ink); }
+  .conf-head button{ margin-left:auto; background:none; border:none; color:var(--acc); font-weight:700; font-size:12px; cursor:pointer; padding:2px 4px; }
+  .conf-head button:hover{ text-decoration:underline; }
+  .conf-list{ flex:1 1 auto; min-height:0; overflow-y:auto; margin:0; padding:0; list-style:none; display:grid; gap:6px; align-content:start; }
+  .conf-item{
+    display:grid; grid-template-columns:auto 1fr auto; gap:4px 10px; align-items:start; padding:8px 10px;
+    border:1px solid var(--line); border-radius:10px; background:var(--paper); transition:var(--tr);
+  }
+  .conf-item.off{ opacity:.55; }
+  .conf-item input[type="checkbox"]{ width:16px; height:16px; margin:2px 0 0; accent-color:var(--acc); cursor:pointer; }
+  .conf-item a{ color:var(--ink); font-weight:700; font-size:12.5px; text-decoration:none; overflow-wrap:anywhere; }
+  .conf-item a:hover{ color:var(--acc); text-decoration:underline; }
+  .conf-meta{ grid-column:2 / 4; font-size:11.5px; color:var(--ink-soft); overflow-wrap:anywhere; }
+  .conf-motivo{ display:block; margin-top:2px; }
+  .badge.baixa{ background:var(--red-wash); color:var(--red); }
+  .badge.manual{ background:var(--acc-wash); color:var(--acc); }
+  .conf-add{ flex:0 0 auto; display:flex; gap:8px; }
+  .conf-add input{ flex:1; }
+  .conf-add .btn-secondary{ flex:0 0 auto; min-width:0; }
+  .conf-vazio{ font-size:12.5px; color:var(--ink-soft); padding:12px; text-align:center; }
+
   /* Toast */
   .toast{
     position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(20px);
@@ -305,6 +339,7 @@
       <div class="aviso-validacao" id="avisoValidacao" role="alert"></div>
 
       <div class="actions">
+        <button type="button" class="btn-modo" id="btnModo" onclick="alternarModoBusca()" aria-pressed="false" title="Modo automático" aria-label="Modo automático">⚡</button>
         <button type="button" class="btn-primary" id="btnGerar" onclick="executarAutomacao()" title="Ctrl+Enter">✨ Procurar Info e Gerar</button>
         <button type="button" class="btn-secondary" id="btnLimpar" onclick="limparCampos()" style="flex:0 0 auto;">Limpar</button>
       </div>
@@ -313,8 +348,21 @@
     <!-- Resultados e Código (Lado Direito) -->
     <div class="card card-output a-up" style="--d:110">
       <div class="tabs">
-        <button type="button" class="tab-btn active" onclick="switchTab('html')">&lt;/&gt; Código HTML</button>
-        <button type="button" class="tab-btn" onclick="switchTab('preview')">👁️ Visualização de Cliente</button>
+        <button type="button" class="tab-btn active" data-tab="html" onclick="switchTab('html')">&lt;/&gt; Código HTML</button>
+        <button type="button" class="tab-btn" data-tab="preview" onclick="switchTab('preview')">👁️ Visualização de Cliente</button>
+        <button type="button" class="tab-btn" data-tab="fontes" id="tabBtnFontes" onclick="switchTab('fontes')" hidden>🔎 Fontes</button>
+      </div>
+
+      <!-- Aba 3: Conferência de fontes (modo 🔎) -->
+      <div id="tab-fontes" class="tab-content">
+        <div class="conf-box">
+          <div class="conf-head"><span id="confResumo">Nenhuma pesquisa feita.</span><button type="button" id="btnRefazer" onclick="refazerPesquisa()" hidden>↻ Pesquisar de novo</button></div>
+          <ul class="conf-list" id="confList"></ul>
+          <div class="conf-add">
+            <input type="url" id="confUrl" autocomplete="off" spellcheck="false" placeholder="Colar link confiável (fabricante ou loja)…" aria-label="Link confiável para adicionar às fontes">
+            <button type="button" class="btn-secondary" id="btnConfAdd" onclick="adicionarLinkManual()">+ Adicionar</button>
+          </div>
+        </div>
       </div>
 
       <!-- Aba 1: Código HTML com Syntax Highlighting -->
@@ -406,126 +454,268 @@ function showToast(msg) {
 }
 
 function switchTab(tab) {
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-  if(tab === 'html') {
-    document.querySelectorAll('.tab-btn')[0].classList.add('active');
-    document.getElementById('tab-html').classList.add('active');
-  } else {
-    document.querySelectorAll('.tab-btn')[1].classList.add('active');
-    document.getElementById('tab-preview').classList.add('active');
-  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + tab));
 }
 
-// --- GERAÇÃO (TAVILY + GROQ) ---
-async function executarAutomacao() {
-  const groqKey = keyGroq.value.trim(); 
-  const tavilyKey = keyTavily.value.trim();
-  const titulo = document.getElementById('tituloInput').value.trim();
-  const instrucoes = document.getElementById('rawInfoInput').value.trim();
-  const btn = document.getElementById('btnGerar');
-  const sourcesBox = document.getElementById('sourcesBox'); 
-  const sourcesList = document.getElementById('sourcesList');
+// --- MODO DEBUG (?debug=1): diagnóstico da busca no console (F12) ---
+const DEBUG = new URLSearchParams(location.search).has('debug');
 
-  const aviso = document.getElementById('avisoValidacao');
-  if (!groqKey || !tavilyKey || !titulo) {
-    const faltam = [!groqKey && 'Chave Groq', !tavilyKey && 'Chave Tavily', !titulo && 'Nome do Produto'].filter(Boolean);
-    aviso.className = 'aviso-validacao'; aviso.textContent = '⚠️ Preencha: ' + faltam.join(', ') + '.'; aviso.style.display = 'block';
-    if (!groqKey || !tavilyKey) { document.getElementById('keysBox').open = true; (!groqKey ? keyGroq : keyTavily).focus(); }
-    else document.getElementById('tituloInput').focus();
-    return;
+// --- CLASSIFICAÇÃO DE DOMÍNIOS ---
+const DOMINIOS_RUINS = ['pinterest.com','youtube.com','facebook.com','instagram.com','tiktok.com','reddit.com','quora.com','olx.com.br'];
+const LOJAS_BR = ['kabum.com.br','pichau.com.br','terabyteshop.com.br','magazineluiza.com.br','fastshop.com.br','casasbahia.com.br','carrefour.com.br','americanas.com.br'];
+const REFERENCIAS = ['techpowerup.com','notebookcheck.net','gsmarena.com','rtings.com','displayspecifications.com'];
+const MARKETPLACES = ['mercadolivre.com.br','amazon.com.br','amazon.com','shopee.com.br','aliexpress.com'];
+// Marca (como aparece no título) → domínios oficiais. Marcas fora da lista ainda são reconhecidas pelo nome no domínio.
+const MARCAS = {
+  'gigabyte': ['gigabyte.com'], 'aorus': ['gigabyte.com'], 'asus': ['asus.com'], 'rog': ['asus.com'], 'msi': ['msi.com'], 'asrock': ['asrock.com'],
+  'logitech': ['logitech.com','logitechg.com'], 'redragon': ['redragon.com.br','redragonzone.com'], 'corsair': ['corsair.com'], 'hyperx': ['hyperx.com'],
+  'razer': ['razer.com'], 'kingston': ['kingston.com'], 'xpg': ['xpg.com'], 'adata': ['adata.com'], 'crucial': ['crucial.com'],
+  'western digital': ['westerndigital.com'], 'wd': ['westerndigital.com'], 'seagate': ['seagate.com'], 'sandisk': ['sandisk.com','westerndigital.com'],
+  'samsung': ['samsung.com'], 'lg': ['lg.com'], 'aoc': ['aoc.com'], 'philips': ['philips.com.br','philips.com'], 'benq': ['benq.com'],
+  'dell': ['dell.com'], 'alienware': ['dell.com','alienware.com'], 'hp': ['hp.com'], 'lenovo': ['lenovo.com'], 'acer': ['acer.com'],
+  'jbl': ['jbl.com.br','jbl.com'], 'edifier': ['edifier.com'], 'sony': ['sony.com.br','sony.com'], 'xiaomi': ['mi.com'],
+  'intel': ['intel.com','intel.com.br'], 'amd': ['amd.com'], 'nvidia': ['nvidia.com'], 'galax': ['galax.com'], 'zotac': ['zotac.com'], 'pny': ['pny.com'],
+  'sapphire': ['sapphiretech.com'], 'powercolor': ['powercolor.com'], 'xfx': ['xfxforce.com'],
+  'cooler master': ['coolermaster.com'], 'deepcool': ['deepcool.com'], 'lian li': ['lian-li.com'], 'nzxt': ['nzxt.com'], 'thermaltake': ['thermaltake.com'],
+  'be quiet': ['bequiet.com'], 'noctua': ['noctua.at'], 'tp-link': ['tp-link.com'], 'intelbras': ['intelbras.com'], 'pcyes': ['pcyes.com.br'], 'rise mode': ['risemode.com.br'],
+  'epson': ['epson.com.br'], 'canon': ['canon.com.br'], 'brother': ['brother.com.br']
+};
+
+const hostDe = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+const hostEm = (host, lista) => lista.some(d => host === d || host.endsWith('.' + d));
+const normTxt = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// --- PERFIL DO TÍTULO: o que identifica o modelo ---
+const PALAVRAS_VAZIAS = new Set(['para','com','sem','de','da','do','das','dos','e','em','a','o','the','and','with','for','by',
+  'placa','mae','video','grafica','gamer','mouse','teclado','headset','fone','ouvido','cabo','fonte','memoria','monitor','processador','gabinete',
+  'notebook','kit','conjunto','cooler','ventoinha','ssd','hd','pc','ram','mecanico','optico','sensor','rgb','argb','led','iluminado','iluminacao',
+  'fio','wireless','bluetooth','usb','tipo','preto','preta','branco','branca','cinza','rosa','azul','vermelho','verde','black','white','pink',
+  'gb','tb','mb','mhz','ghz','hz','w','mm','cm','polegadas','pol','ips','va','tn','full','fhd','qhd','uhd','tela','novo','original','lacrado',
+  'garantia','wi','fi','wifi','ax']);
+const SUFIXOS_FORTES = ['ti','super','xt','xtx','x','pro','max','plus','ultra','mini','lite'];
+const UNIDADES = new Set(['gb','tb','mb','mhz','ghz','hz','w','mm','cm','pol','polegadas','dpi','mah','v','rpm','ms']);
+const ANTES_DE_SPEC = new Set(['lga','am','ddr','socket','pcie','usb','hdmi','dp','rev','ver','versao']);
+
+const ehSpec = (t, ant, prox) =>
+  /^\d+(gb|tb|mb|mhz|ghz|hz|w|mm|cm|dpi|mah|v|rpm|ms|p|mt|gbps|mbps)$/.test(t) || /^(ddr|lga|am|pcie|gen|usb|wifi|bt)\d/.test(t) ||
+  /^\d+x\d+/.test(t) || /^\d[a-z]?$/.test(t) || /^\d{1,2}$/.test(t) || (/^\d+$/.test(t) && (ANTES_DE_SPEC.has(ant) || UNIDADES.has(prox)));
+
+function analisarTitulo(titulo) {
+  const alvo = normTxt(titulo);
+  const toks = alvo.split(/[^a-z0-9]+/).filter(Boolean);
+  const marcas = Object.keys(MARCAS).filter(m => new RegExp(`(^|[^a-z0-9])${m.split(/[\s-]+/).map(escRe).join('[\\s\\-]*')}(?![a-z0-9])`).test(alvo));
+  const palavrasMarca = new Set(marcas.flatMap(m => m.split(/[\s-]+/)));
+  const tipos = toks.map((t, i) => {
+    if (palavrasMarca.has(t)) return 'marca';
+    if (SUFIXOS_FORTES.includes(t)) return 'sufixo';
+    if (ehSpec(t, toks[i - 1], toks[i + 1])) return 'spec';
+    if (/\d/.test(t)) return 'forte';
+    if (PALAVRAS_VAZIAS.has(t)) return 'vazia';
+    return t.length === 1 ? 'letra' : 'nome';
+  });
+  const deTipo = tipo => [...new Set(toks.filter((t, i) => tipos[i] === tipo))];
+  const fortes = deTipo('forte'), sufixos = deTipo('sufixo');
+  let nomes = deTipo('nome');
+  // Sem código de modelo (ex.: memórias), as specs do título ajudam a separar versões (16GB × 8GB, DDR5 × DDR4)
+  if (!fortes.length) nomes = [...new Set([...nomes, ...deTipo('spec').filter(t => /[a-z]/.test(t) && /\d/.test(t))])];
+
+  // Frase central do modelo (ex.: "z790 aero g"): começa no 1º código e segue enquanto forem partes do nome
+  let core = null;
+  const ini = tipos.indexOf('forte');
+  if (ini >= 0) {
+    const partes = [];
+    for (let j = ini; j < toks.length && partes.length < 4 && ['forte','nome','letra','sufixo'].includes(tipos[j]); j++) partes.push(toks[j]);
+    core = partes.join(' ');
   }
-  aviso.style.display = 'none';
-  btn.disabled = true; btn.classList.add('busy'); sourcesBox.style.display = 'none'; sourcesList.innerHTML = '';
+  const sep = '[\\s\\-_]*';
+  const regexCore = core && core.includes(' ') ? new RegExp(`(?<![a-z0-9])${core.split(' ').map(escRe).join(sep)}(?![a-z0-9])`) : null;
+  const sufExtra = SUFIXOS_FORTES.filter(s => !sufixos.includes(s));
+  const bases = [...fortes, core].filter(Boolean).map(b => b.split(' ').map(escRe).join(sep));
+  const regexVariante = bases.length && sufExtra.length ? new RegExp(`(?<![0-9])(?:${bases.join('|')})${sep}(${sufExtra.join('|')})(?![a-z0-9])`) : null;
 
+  return {
+    marcas, oficiais: [...new Set(marcas.flatMap(m => MARCAS[m]))], palavrasMarca: [...palavrasMarca, ...nomes],
+    fortes, nomes, sufixos, core, regexCore, regexVariante, temWifi: /\b(wifi|wi fi|ax)\b/.test(alvo.replace(/-/g, ' '))
+  };
+}
+
+// --- MEDIDAS E FICHA TÉCNICA ---
+const RE_MEDIDA = /(altura|largura|profundidade|comprimento|espessura|dimens[õo]es|medidas|tamanho|peso|height|width|depth|length|thickness|weight|dimensions|form factor|formato)/i;
+const RE_MEDIDA_NUM = /\d+(?:[.,]\d+)?\s*(?:cm|mm|kg|g|in|lbs?)\b/i;
+const RE_DIM_X = /\d+(?:[.,]\d+)?\s*(?:cm|mm)?\s*[x×]\s*\d+(?:[.,]\d+)?/i;
+const RE_EMBALAGEM = /(embalagem|embalado|caixa|pacote|package|packag|shipping|envio|bruto|gross|box)/i;
+const RE_LIXO_MEDIDA = /(r\$|frete|parcel|cep\b|entrega|prazo|cupom|avalia)/i;
+const RE_FICHA = /(especifica[çc][õo]es|ficha t[ée]cnica|specifications|caracter[íi]sticas t[ée]cnicas|informa[çc][õo]es t[ée]cnicas|tech specs)/gi;
+
+function extrairMedidas(txt) {
+  const vistos = new Set(), out = [];
+  (txt || '').split(/\n|\s\[\.\.\.\]\s|(?<=[.;])\s+(?=[A-ZÀ-Ú])|\s[•·]\s/).forEach(l => {
+    l = l.replace(/[#*_`>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (l.length < 4 || l.length > 220 || vistos.has(l) || RE_LIXO_MEDIDA.test(l)) return;
+    if (!((RE_MEDIDA.test(l) && /\d/.test(l)) || (RE_DIM_X.test(l) && RE_MEDIDA_NUM.test(l)))) return;
+    vistos.add(l); out.push({ texto: l, embalagem: RE_EMBALAGEM.test(l) });
+  });
+  return out.slice(0, 10);
+}
+
+// Trecho da ficha técnica: entre as ocorrências do título "Especificações", fica a que tem mais números logo depois
+function trechoFicha(raw) {
+  if (!raw) return '';
+  let melhor = -1, melhorNota = 0;
+  for (const m of [...raw.matchAll(RE_FICHA)].slice(0, 12)) {
+    const nota = (raw.slice(m.index, m.index + 1500).match(/\d/g) || []).length;
+    if (nota > melhorNota) { melhorNota = nota; melhor = m.index; }
+  }
+  return melhor < 0 || melhorNota < 15 ? '' : raw.slice(melhor, melhor + 1800).replace(/\n{3,}/g, '\n\n');
+}
+
+// --- AVALIAÇÃO DE CADA FONTE ---
+const PESO_TIPO = { manual: 2, oficial: .45, loja: .15, referencia: .12, outro: 0, marketplace: -.1 };
+const PESO_NIVEL = { manual: 0, alta: .3, media: .1, baixa: -.5 };
+
+function tipoDaFonte(host, perfil) {
+  if (hostEm(host, perfil.oficiais)) return 'oficial';
+  if (hostEm(host, LOJAS_BR)) return 'loja';
+  if (hostEm(host, REFERENCIAS)) return 'referencia';
+  if (hostEm(host, MARKETPLACES)) return 'marketplace';
+  const rotulos = host.split('.').filter(l => !['com','br','net','org','co','pt','us','global','shop','store'].includes(l));
+  const oficial = rotulos.some(l => perfil.palavrasMarca.some(p => p.length >= 2 && (l === p || (p.length >= 4 && l.startsWith(p)))));
+  return oficial ? 'oficial' : 'outro';
+}
+
+function avaliarFonte(r, perfil, ean) {
+  const host = hostDe(r.url);
+  const tipo = r.manual ? 'manual' : tipoDaFonte(host, perfil);
+  let u = r.url || ''; try { u = decodeURIComponent(u); } catch (e) {}
+  const alvo = normTxt(`${r.title || ''} ${u}`);
+  const tem = (tok, livreEsq) => new RegExp(`${livreEsq ? '(?<![0-9])' : '(?<![a-z0-9])'}${escRe(tok)}(?![a-z0-9])`).test(alvo);
+
+  const fortesOk = perfil.fortes.filter(t => tem(t, true)).length;
+  const nomesOk = perfil.nomes.filter(t => tem(t)).length;
+  const sufixosFalta = perfil.sufixos.filter(t => !tem(t));
+  const variante = perfil.regexVariante && (alvo.match(perfil.regexVariante) || [])[1];
+  const eanOk = !!ean && `${r.raw_content || ''} ${r.content || ''}`.includes(ean);
+  const usadoOuCombo = /(usad[oa]|seminov|recondicionad|defeito|combo|\s\+\s)/.test(normTxt(r.title));
+  const motivos = [];
+  let nivel;
+
+  if (r.manual) nivel = 'manual';
+  else if (variante) { nivel = 'baixa'; motivos.push(`parece outra versão (${variante.toUpperCase()})`); }
+  else if (eanOk) { nivel = 'alta'; motivos.push('EAN confere'); }
+  else if (perfil.fortes.length && fortesOk < perfil.fortes.length) { nivel = 'baixa'; motivos.push('código do modelo não aparece no título'); }
+  else if (sufixosFalta.length) { nivel = 'baixa'; motivos.push(`título sem "${sufixosFalta.join(' ').toUpperCase()}"`); }
+  else if (perfil.nomes.length && nomesOk === 0) { nivel = 'baixa'; motivos.push('nome do modelo não aparece no título'); }
+  else if (!perfil.fortes.length && perfil.nomes.length && nomesOk / perfil.nomes.length < 0.75) { nivel = 'baixa'; motivos.push('título só cita parte do produto'); }
+  else if (perfil.nomes.length && nomesOk / perfil.nomes.length < 0.5) { nivel = 'baixa'; motivos.push('título só cita parte do nome do modelo'); }
+  else if (usadoOuCombo) { nivel = 'baixa'; motivos.push('anúncio de usado/combo'); }
+  else {
+    const coreOk = !perfil.regexCore || perfil.regexCore.test(alvo);
+    nivel = coreOk && tipo !== 'marketplace' ? 'alta' : 'media';
+    if (!coreOk) motivos.push('nome do modelo fora de ordem no título');
+    if (tipo === 'marketplace') motivos.push('anúncio de vendedor');
+  }
+  if (!r.manual && !perfil.temWifi && /\b(wi ?fi|ax)\b/.test(alvo.replace(/-/g, ' '))) motivos.push('pode ser a versão Wi-Fi');
+
+  const medidas = extrairMedidas(r.raw_content || r.content);
+  const ficha = r.manual ? '' : trechoFicha(r.raw_content);
+  const rank = (r.score || 0) + PESO_TIPO[tipo] + PESO_NIVEL[nivel] + (medidas.length ? .1 : 0) + (eanOk ? .3 : 0);
+  return { ...r, host, tipo, nivel, motivo: motivos.join(' · '), medidas, ficha, eanOk, rank };
+}
+
+// --- PESQUISA (TAVILY) ---
+async function tavily(endpoint, body, chave) {
+  const r = await fetch(`https://api.tavily.com/${endpoint}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${chave}` }, body: JSON.stringify(body)
+  });
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(d.detail?.error || d.message || `Erro Tavily (${r.status})`);
+  return d;
+}
+
+async function pesquisarFontes({ titulo, instrucoes, tavilyKey }) {
+  const perfil = analisarTitulo(titulo);
+  const queryLimpa = titulo.replace(/para PC|Iluminado|Preto|Branco|Com Fio/gi, '').replace(/\s+/g, ' ').trim();
+  const ean = (instrucoes.match(/\b\d{13}\b/) || [])[0];
+  const preferidos = [...perfil.oficiais, ...LOJAS_BR, ...REFERENCIAS];
+  const base = { search_depth: 'advanced', chunks_per_source: 3, max_results: 8, include_answer: false, include_raw_content: true, exclude_domains: DOMINIOS_RUINS, include_usage: DEBUG };
+
+  // Consulta 1 (a que venceu na bancada): site oficial + lojas BR com prioridade, sem excluir o resto da web
+  const consultas = [{ ...base, query: `${queryLimpa} especificações dimensões peso`, include_domains: preferidos, include_domains_mode: 'prefer' }];
+  // Consulta 2: frase exata do modelo, para achar páginas do modelo certo com medidas
+  consultas.push(perfil.core
+    ? { ...base, query: `${perfil.marcas[0] || ''} "${perfil.core}" ficha técnica dimensões peso`.trim(), exact_match: true }
+    : { ...base, query: `${queryLimpa} ficha técnica medidas peso`, include_domains: preferidos, include_domains_mode: 'prefer' });
+  // Consulta 3: EAN identifica o produto sem ambiguidade
+  if (ean) consultas.push({ ...base, query: ean, max_results: 6 });
+
+  const resp = await Promise.allSettled(consultas.map(c => tavily('search', c, tavilyKey)));
+  const ok = resp.filter(r => r.status === 'fulfilled');
+  if (!ok.length) throw resp[0].reason;
+
+  const mapa = new Map();
+  ok.flatMap(r => r.value.results || []).forEach(r => {
+    if (!r.url) return;
+    const k = r.url.split('#')[0]; const ant = mapa.get(k);
+    if (!ant) mapa.set(k, r);
+    else mapa.set(k, { ...((r.score || 0) > (ant.score || 0) ? r : ant), raw_content: r.raw_content || ant.raw_content });
+  });
+  const candidatos = [...mapa.values()].map(r => avaliarFonte(r, perfil, ean)).sort((a, b) => b.rank - a.rank);
+  const creditos = ok.reduce((s, r) => s + (r.value.usage?.credits || 0), 0);
+
+  if (DEBUG) {
+    console.groupCollapsed(`[debug] Busca: ${titulo}`);
+    console.log('Perfil do título:', perfil, '| EAN:', ean || '—', '| créditos:', creditos);
+    consultas.forEach((c, i) => console.log(`Consulta ${i + 1}: ${c.query}`, resp[i].status === 'fulfilled' ? `→ ${resp[i].value.results?.length || 0} resultados` : `→ FALHOU: ${resp[i].reason?.message}`));
+    console.table(candidatos.map(c => ({
+      host: c.host, tipo: c.tipo, nivel: c.nivel, motivo: c.motivo, score: +(c.score || 0).toFixed(3), rank: +c.rank.toFixed(3),
+      medidas: c.medidas.length, embalagem: c.medidas.filter(m => m.embalagem).length, ficha: !!c.ficha, titulo: (c.title || '').slice(0, 70), url: c.url
+    })));
+    console.groupEnd();
+  }
+  return { perfil, ean, candidatos, creditos };
+}
+
+// Automático: só fontes de confiança alta; completa com média se houver menos de 2
+function selecionarAuto(candidatos) {
+  const alta = candidatos.filter(c => c.nivel === 'alta');
+  return (alta.length >= 2 ? alta : [...alta, ...candidatos.filter(c => c.nivel === 'media')]).slice(0, 5);
+}
+
+const ROTULO_TIPO = {
+  manual: 'LINK INFORMADO PELO OPERADOR', oficial: 'SITE OFICIAL DO FABRICANTE', loja: 'LOJA BRASILEIRA',
+  referencia: 'REFERÊNCIA TÉCNICA', outro: 'OUTRO SITE', marketplace: 'MARKETPLACE (anúncio de vendedor)'
+};
+
+function montarContexto(fontes) {
+  if (!fontes.length) return '(nenhuma fonte confiável encontrada)';
+  const LIMITE = 10000;
+  let ctx = '';
+  [...fontes].sort((a, b) => b.rank - a.rank).forEach((r, i) => {
+    if (ctx.length >= LIMITE) return;
+    let bloco = `[FONTE ${i + 1} | ${ROTULO_TIPO[r.tipo]} | ${r.host}]\nTítulo: ${r.title}\n`;
+    bloco += `Conteúdo: ${(r.manual ? r.raw_content : r.content || '').slice(0, r.manual ? 3500 : 1200)}\n`;
+    if (r.ficha) bloco += `Ficha técnica (trecho da página):\n${r.ficha}\n`;
+    if (r.medidas.length) bloco += `Trechos com medidas/peso:\n- ${r.medidas.map(m => `[${m.embalagem ? 'EMBALAGEM' : 'PRODUTO'}] ${m.texto}`).join('\n- ')}\n`;
+    ctx += (bloco + '\n').slice(0, LIMITE - ctx.length);
+  });
+  return ctx;
+}
+
+// --- GERAÇÃO (GROQ) ---
+async function gerarDescricao({ groqKey, titulo, instrucoes }, fontes, btn) {
+  let regrasExternas = "";
   try {
-    let regrasExternas = "";
-    try {
-      const resRegras = await fetch('PADRÃO-DE-DESCRIÇÃO.txt');
-      if(resRegras.ok) regrasExternas = await resRegras.text();
-    } catch(err) { console.warn("Aviso: Documento TXT de padrão não encontrado. Prosseguindo sem ele."); }
+    const resRegras = await fetch('PADRÃO-DE-DESCRIÇÃO.txt');
+    if(resRegras.ok) regrasExternas = await resRegras.text();
+  } catch(err) { console.warn("Aviso: Documento TXT de padrão não encontrado. Prosseguindo sem ele."); }
 
-    // --- PESQUISA TAVILY ---
-    const DOMINIOS_RUINS = ['pinterest.com','youtube.com','facebook.com','instagram.com','tiktok.com','reddit.com','quora.com','olx.com.br'];
-    const LOJAS = ['kabum.com.br','pichau.com.br','terabyteshop.com.br','mercadolivre.com.br','amazon.com.br','magazineluiza.com.br','fastshop.com.br','casasbahia.com.br','carrefour.com.br','americanas.com.br','techpowerup.com','notebookcheck.net','gsmarena.com','rtings.com'];
-    const STOP = new Set(['para','com','sem','placa','mae','gamer','gaming','preto','branco','iluminado','fio','kit','conjunto','mouse','teclado','headset','fone','cabo','fonte','memoria','monitor']);
-    const norm = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const contextoWeb = montarContexto(fontes);
+  if (DEBUG) console.log('[debug] Contexto enviado à IA:\n' + contextoWeb);
 
-    const queryLimpa = titulo.replace(/para PC|Iluminado|Preto|Branco|Com Fio/gi, '').replace(/\s+/g, ' ').trim();
-    const ean = (instrucoes.match(/\b\d{13}\b/) || [])[0];
-    const palavras = norm(queryLimpa).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !STOP.has(w));
-    const comDigito = norm(queryLimpa).split(/[^a-z0-9]+/).filter(w => w.length >= 3 && /\d/.test(w));
-    const tokensModelo = [...new Set(comDigito.length ? comDigito : palavras)];
-
-    const buscar = async (query, profundidade) => {
-      const body = { api_key: tavilyKey, query, search_depth: profundidade, max_results: 6, include_answer: false, include_raw_content: true, exclude_domains: DOMINIOS_RUINS };
-      if (profundidade === 'advanced') body.chunks_per_source = 3;
-      const r = await fetch('https://api.tavily.com/search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.detail?.error || d.message || 'Erro Tavily Search');
-      return d.results || [];
-    };
-
-    btn.textContent = "A pesquisar na web…";
-    const consultas = [
-      buscar(`${queryLimpa} ficha técnica especificações`, 'advanced'),
-      buscar(`${queryLimpa} dimensões peso altura largura comprimento embalagem`, 'advanced')
-    ];
-    if (ean) consultas.push(buscar(ean, 'basic'));
-    const resp = await Promise.allSettled(consultas);
-    const ok = resp.filter(r => r.status === 'fulfilled');
-    if (!ok.length) throw resp[0].reason;
-
-    const extrairMedidas = txt => {
-      const re = /(altura|largura|profundidade|comprimento|dimens[õo]es|medidas|peso|height|width|depth|length|weight|dimensions)/i;
-      const vistos = new Set(); const out = [];
-      (txt || '').split(/\n|(?<=[.;|])\s+/).forEach(l => {
-        l = l.replace(/\s+/g, ' ').trim();
-        if (l.length < 4 || l.length > 220 || !re.test(l) || !/\d/.test(l) || vistos.has(l)) return;
-        vistos.add(l); out.push(l);
-      });
-      return out.slice(0, 8);
-    };
-
-    const mapa = new Map();
-    ok.flatMap(r => r.value).forEach(r => {
-      if (!r.url) return;
-      const k = r.url.split('#')[0]; const ant = mapa.get(k);
-      if (!ant) mapa.set(k, r);
-      else mapa.set(k, { ...((r.score || 0) > (ant.score || 0) ? r : ant), raw_content: r.raw_content || ant.raw_content });
-    });
-
-    const analisados = [...mapa.values()].map(r => {
-      let host = ''; try { host = new URL(r.url).hostname.replace(/^www\./, ''); } catch (e) {}
-      const labels = host.split('.').filter(l => !['com', 'br', 'net', 'org', 'co'].includes(l));
-      const oficial = labels.some(l => l.length >= 4 && palavras.includes(l));
-      const loja = LOJAS.some(d => host === d || host.endsWith('.' + d));
-      const texto = norm(`${r.title} ${r.url} ${r.content} ${(r.raw_content || '').slice(0, 3000)}`);
-      const match = tokensModelo.length ? tokensModelo.filter(t => texto.includes(t)).length / tokensModelo.length : 1;
-      const trechos = extrairMedidas(r.raw_content || r.content);
-      const rank = (r.score || 0) + (oficial ? 0.35 : 0) + (loja ? 0.15 : 0) + (trechos.length ? 0.1 : 0);
-      return { ...r, host, oficial, loja, match, trechos, rank };
-    });
-
-    let validos = analisados.filter(r => r.match >= 0.6);
-    const semMatch = validos.length === 0;
-    if (semMatch) validos = analisados;
-    const top = validos.sort((a, b) => b.rank - a.rank).slice(0, 5);
-
-    let contextoWeb = "";
-    const linksUteis = top.map(r => ({ title: r.title || r.url, url: r.url, host: r.host, oficial: r.oficial, loja: r.loja, medidas: r.trechos.length > 0 }));
-    top.forEach((r, i) => {
-      const tipo = r.oficial ? 'SITE OFICIAL DO FABRICANTE' : r.loja ? 'LOJA CONHECIDA' : 'OUTRO SITE';
-      contextoWeb += `[FONTE ${i + 1} | ${tipo} | ${r.host}]\nTítulo: ${r.title}\nConteúdo: ${(r.content || '').slice(0, 1500)}\n`;
-      if (r.trechos.length) contextoWeb += `Trechos com medidas/peso:\n- ${r.trechos.join('\n- ')}\n`;
-      contextoWeb += '\n';
-    });
-    if (contextoWeb.length > 9000) contextoWeb = contextoWeb.substring(0, 9000) + "\n\n[... TEXTO CORTADO ...]";
-    if (!top.length) contextoWeb = "(nenhuma fonte encontrada)";
-    if (semMatch && top.length) showToast("⚠️ Nenhuma fonte citou o modelo exato. Confira os dados finais.");
-
-    btn.textContent = "A gerar descrição na Groq…";
-    const promptGroq = `
+  btn.textContent = "A gerar descrição na Groq…";
+  const promptGroq = `
 Você é um especialista rigoroso na criação de descrições comerciais otimizadas para e-commerce.
 
 REGRAS DE NEGÓCIO OBRIGATÓRIAS:
@@ -537,9 +727,9 @@ ${regrasExternas}
 INSTRUÇÕES CRÍTICAS DE DESIGN E AGRUPAMENTO:
 1. Agrupe todos os itens da mesma secção dentro da mesma tag span, saltando linha apenas com a tag <br>. Não abra e feche spans a cada linha!
 2. NUNCA OMita a secção ITENS INCLUSOS.
-3. DIMENSÕES E FORMATO: Para hardwares, o 'Formato' (ex: ATX) DEVE ser listado na secção ESPECIFICAÇÕES. Na secção DIMENSÕES, use os 'Trechos com medidas/peso' das fontes (em cm e Kg; converta mm para cm e g para Kg). Se a fonte distinguir medidas do produto e da embalagem, siga as REGRAS DE NEGÓCIO acima; se elas não disserem nada, use as do produto.
+3. DIMENSÕES E FORMATO: Para hardwares, o 'Formato' (ex: ATX) DEVE ser listado na secção ESPECIFICAÇÕES. Na secção DIMENSÕES, use os 'Trechos com medidas/peso' e a 'Ficha técnica' das fontes (em cm e Kg; converta mm para cm e g para Kg). Cada trecho vem marcado [PRODUTO] ou [EMBALAGEM]. Se as REGRAS DE NEGÓCIO acima não disserem qual usar, use as de [PRODUTO]; se só houver medidas de [EMBALAGEM], escreva VERIFICAR. Nunca misture medidas do produto e da embalagem na mesma secção.
 4. EAN, Anatel e NAC: Para EAN e Anatel, só o rótulo é negrito. Para o NAC, TODO o texto e números são negrito (<strong>NAC000000</strong>). Não adicione quebras de linha extras antes do NAC.
-5. FONTES DE PESQUISA: cada fonte vem marcada (SITE OFICIAL, LOJA CONHECIDA ou OUTRO SITE). Em caso de valores diferentes, prevaleça SITE OFICIAL, depois LOJA CONHECIDA. Só use OUTRO SITE se for coerente com as demais.
+5. FONTES DE PESQUISA: cada fonte vem marcada com o seu tipo. Em caso de valores diferentes, a prioridade é: LINK INFORMADO PELO OPERADOR > SITE OFICIAL DO FABRICANTE > LOJA BRASILEIRA > REFERÊNCIA TÉCNICA > OUTRO SITE > MARKETPLACE. Só use OUTRO SITE ou MARKETPLACE se o valor for coerente com as demais fontes.
 6. ESCUDO ANTI-ALUCINAÇÃO: se uma fonte tratar de OUTRO produto ou modelo, ignore ESSA fonte. NUNCA invente valores: se Altura, Largura, Comprimento, Peso ou qualquer especificação não aparecer em nenhuma fonte, escreva VERIFICAR no lugar do valor (sem a unidade).
 
 MOLDE OBRIGATÓRIO DE SAÍDA (HTML):
@@ -585,54 +775,216 @@ INFORMAÇÕES RECOLHIDAS DA WEB (NUNCA INVENTE NADA DAQUI):
 ${contextoWeb}
 `;
 
-    const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${groqKey}` },
-      body: JSON.stringify({
-        model: 'openai/gpt-oss-120b',
-        messages: [{ role: 'user', content: promptGroq }],
-        temperature: 0.1
-      })
-    });
+  const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${groqKey}` },
+    body: JSON.stringify({
+      model: 'openai/gpt-oss-120b',
+      messages: [{ role: 'user', content: promptGroq }],
+      temperature: 0.1
+    })
+  });
 
-    const groqData = await groqRes.json();
-    if (groqData.error) throw new Error(groqData.error.message || "Erro de Integração Groq");
+  const groqData = await groqRes.json();
+  if (groqData.error) throw new Error(groqData.error.message || "Erro de Integração Groq");
+  if (!groqData.choices?.[0]?.message?.content) throw new Error("A Groq não devolveu conteúdo");
 
-    if (groqData.choices && groqData.choices[0]?.message?.content) {
-      let htmlGerado = groqData.choices[0].message.content;
-      htmlGerado = htmlGerado.replace(/```html/g, '').replace(/```/g, '').trim();
+  let htmlGerado = groqData.choices[0].message.content;
+  htmlGerado = htmlGerado.replace(/```html/g, '').replace(/```/g, '').trim();
 
-      // 1. Atualizar o bloco de código com Syntax Highlighting
-      const codeEl = document.getElementById('htmlOutput');
-      codeEl.textContent = htmlGerado;
-      codeEl.removeAttribute('data-highlighted');
-      if (window.hljs) hljs.highlightElement(codeEl);
+  // 1. Atualizar o bloco de código com Syntax Highlighting
+  const codeEl = document.getElementById('htmlOutput');
+  codeEl.textContent = htmlGerado;
+  codeEl.removeAttribute('data-highlighted');
+  if (window.hljs) hljs.highlightElement(codeEl);
 
-      // 2. Atualizar a caixa de visualização renderizada
-      document.getElementById('previewOutput').innerHTML = htmlGerado;
+  // 2. Atualizar a caixa de visualização renderizada
+  document.getElementById('previewOutput').innerHTML = htmlGerado;
 
-      if (linksUteis.length > 0) {
-        linksUteis.forEach(item => {
-          const li = document.createElement('li');
-          const a = document.createElement('a'); a.href = item.url; a.target = "_blank"; a.textContent = item.title;
-          const tag = document.createElement('span'); tag.textContent = ' — ' + item.host + (item.oficial ? ' · 🏭 Oficial' : item.loja ? ' · 🛒 Loja' : '') + (item.medidas ? ' · 📏 Encontrou Medidas' : '');
-          li.appendChild(a); li.appendChild(tag); sourcesList.appendChild(li);
-        });
-        sourcesBox.style.display = 'block';
-      }
-      showToast(/VERIFICAR/.test(htmlGerado) ? "⚠️ Gerado — Confirme os campos com [VERIFICAR]." : "✅ Descrição formulada com sucesso!");
-    
-      atualizarHistorico(titulo);
-    }
-  } catch (err) {
+  // 3. Fontes usadas
+  const sourcesBox = document.getElementById('sourcesBox'), sourcesList = document.getElementById('sourcesList');
+  sourcesList.innerHTML = '';
+  fontes.forEach(item => {
+    const li = document.createElement('li');
+    const a = document.createElement('a'); a.href = item.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = item.title || item.url;
+    const tag = document.createElement('span');
+    tag.textContent = ' — ' + item.host + ' · ' + ICONE_TIPO[item.tipo] + (item.medidas.length ? ' · 📏 Encontrou Medidas' : '');
+    li.appendChild(a); li.appendChild(tag); sourcesList.appendChild(li);
+  });
+  sourcesBox.style.display = fontes.length ? 'block' : 'none';
+
+  showToast(!fontes.length ? "⚠️ Gerado sem fontes confiáveis — confira os campos VERIFICAR (ou use o modo 🔎)."
+    : /VERIFICAR/.test(htmlGerado) ? "⚠️ Gerado — Confirme os campos com [VERIFICAR]." : "✅ Descrição formulada com sucesso!");
+  atualizarHistorico(titulo);
+}
+
+// --- MODO DE BUSCA: ⚡ automático / 🔎 conferência ---
+let modoBusca = localStorage.getItem('gerador_modo_busca') === 'conferencia' ? 'conferencia' : 'auto';
+let pesquisaAtual = null; // { chave, perfil, ean, candidatos }
+const SELO = { alta: ['ok', 'Alta'], media: ['warn', 'Média'], baixa: ['baixa', 'Baixa'], manual: ['manual', 'Informado'] };
+const ICONE_TIPO = { manual: '🔗 Link informado', oficial: '🏭 Oficial', loja: '🛒 Loja', referencia: '📚 Referência', outro: '🌐 Outro site', marketplace: '🏪 Marketplace' };
+
+const eanDasInstrucoes = () => (document.getElementById('rawInfoInput').value.match(/\b\d{13}\b/) || [])[0] || '';
+const chavePesquisa = () => normTxt(document.getElementById('tituloInput').value.trim()) + '|' + eanDasInstrucoes();
+const pesquisaValida = () => !!pesquisaAtual && pesquisaAtual.chave === chavePesquisa();
+const fontesMarcadas = () => pesquisaAtual ? pesquisaAtual.candidatos.filter(c => c.marcada) : [];
+
+function atualizarBotaoGerar() {
+  const btn = document.getElementById('btnGerar');
+  if (btn.classList.contains('busy')) return;
+  if (modoBusca === 'auto') btn.textContent = '✨ Procurar Info e Gerar';
+  else if (pesquisaValida()) { const n = fontesMarcadas().length; btn.textContent = `✨ Gerar com ${n} fonte${n === 1 ? '' : 's'}`; }
+  else btn.textContent = '🔎 Pesquisar Fontes';
+}
+
+function aplicarModoBusca() {
+  const conf = modoBusca === 'conferencia', b = document.getElementById('btnModo');
+  const dica = conf ? 'Conferência: você revisa as fontes antes de gerar (clique para o automático)'
+                    : 'Automático: pesquisa e gera direto (clique para conferir as fontes antes)';
+  b.textContent = conf ? '🔎' : '⚡'; b.title = dica; b.setAttribute('aria-label', dica); b.setAttribute('aria-pressed', String(conf));
+  document.getElementById('tabBtnFontes').hidden = !conf;
+  if (!conf && document.getElementById('tab-fontes').classList.contains('active')) switchTab('html');
+  atualizarBotaoGerar();
+}
+
+function alternarModoBusca() {
+  modoBusca = modoBusca === 'auto' ? 'conferencia' : 'auto';
+  localStorage.setItem('gerador_modo_busca', modoBusca);
+  aplicarModoBusca();
+  showToast(modoBusca === 'conferencia' ? '🔎 Conferência de fontes' : '⚡ Automático');
+}
+
+function atualizarResumoConferencia() {
+  const resumo = document.getElementById('confResumo');
+  if (!pesquisaAtual) { resumo.textContent = 'Nenhuma pesquisa feita.'; return; }
+  const total = pesquisaAtual.candidatos.length, n = fontesMarcadas().length;
+  resumo.replaceChildren(Object.assign(document.createElement('b'), { textContent: `${n} de ${total}` }), ` fontes marcadas para a IA`);
+}
+
+function renderizarConferencia() {
+  const lista = document.getElementById('confList');
+  document.getElementById('btnRefazer').hidden = !pesquisaAtual;
+  atualizarResumoConferencia();
+  if (!pesquisaAtual) { lista.replaceChildren(); return; }
+  if (!pesquisaAtual.candidatos.length) {
+    lista.replaceChildren(Object.assign(document.createElement('li'), { className: 'conf-vazio', textContent: 'Nenhuma fonte encontrada. Cole abaixo um link confiável do produto.' }));
+    return;
+  }
+  lista.replaceChildren(...pesquisaAtual.candidatos.map(c => {
+    const li = document.createElement('li'); li.className = 'conf-item' + (c.marcada ? '' : ' off');
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!c.marcada; cb.setAttribute('aria-label', 'Usar a fonte ' + c.host);
+    cb.addEventListener('change', () => { c.marcada = cb.checked; li.classList.toggle('off', !cb.checked); atualizarResumoConferencia(); atualizarBotaoGerar(); });
+    const a = document.createElement('a'); a.href = c.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = c.title || c.url;
+    const selo = document.createElement('span'); selo.className = 'badge ' + SELO[c.nivel][0]; selo.textContent = SELO[c.nivel][1]; selo.title = 'Confiança de que a página é do modelo certo';
+    const meta = document.createElement('div'); meta.className = 'conf-meta';
+    const emb = c.medidas.filter(m => m.embalagem).length;
+    meta.textContent = `${c.host} · ${ICONE_TIPO[c.tipo]}` + (c.medidas.length ? ` · 📏 ${c.medidas.length} medida${c.medidas.length > 1 ? 's' : ''}${emb ? ` (${emb} de embalagem)` : ''}` : '') + (c.ficha ? ' · 📋 ficha técnica' : '');
+    if (c.motivo) meta.appendChild(Object.assign(document.createElement('span'), { className: 'conf-motivo', textContent: '⚠️ ' + c.motivo }));
+    li.append(cb, a, selo, meta);
+    return li;
+  }));
+}
+
+function validarEntrada() {
+  const groqKey = keyGroq.value.trim(), tavilyKey = keyTavily.value.trim();
+  const titulo = document.getElementById('tituloInput').value.trim(), instrucoes = document.getElementById('rawInfoInput').value.trim();
+  const aviso = document.getElementById('avisoValidacao');
+  if (!groqKey || !tavilyKey || !titulo) {
+    const faltam = [!groqKey && 'Chave Groq', !tavilyKey && 'Chave Tavily', !titulo && 'Nome do Produto'].filter(Boolean);
+    aviso.className = 'aviso-validacao'; aviso.textContent = '⚠️ Preencha: ' + faltam.join(', ') + '.'; aviso.style.display = 'block';
+    if (!groqKey || !tavilyKey) { document.getElementById('keysBox').open = true; (!groqKey ? keyGroq : keyTavily).focus(); }
+    else document.getElementById('tituloInput').focus();
+    return null;
+  }
+  aviso.style.display = 'none';
+  return { groqKey, tavilyKey, titulo, instrucoes };
+}
+
+async function comBotaoOcupado(fn) {
+  const btn = document.getElementById('btnGerar'), modo = document.getElementById('btnModo');
+  btn.disabled = true; btn.classList.add('busy'); modo.disabled = true;
+  try { await fn(btn); }
+  catch (err) {
     const aviso = document.getElementById('avisoValidacao');
     aviso.className = 'aviso-validacao erro';
     aviso.textContent = 'Falha na geração: ' + err.message + '. Confira as chaves de API e a ligação e tente de novo.';
     aviso.style.display = 'block';
   } finally {
-    btn.disabled = false; btn.classList.remove('busy'); btn.textContent = "✨ Procurar Info e Gerar";
+    btn.disabled = false; btn.classList.remove('busy'); modo.disabled = false; atualizarBotaoGerar();
   }
 }
+
+async function novaPesquisa(ctx, btn) {
+  btn.textContent = 'A pesquisar na web…';
+  const res = await pesquisarFontes(ctx);
+  const manuais = pesquisaValida() ? pesquisaAtual.candidatos.filter(c => c.manual) : [];
+  res.candidatos.forEach(c => { c.marcada = c.nivel !== 'baixa'; });
+  pesquisaAtual = { chave: chavePesquisa(), perfil: res.perfil, ean: res.ean, candidatos: [...manuais, ...res.candidatos.slice(0, 15)] };
+  return res;
+}
+
+async function executarAutomacao() {
+  const ctx = validarEntrada(); if (!ctx) return;
+  document.getElementById('sourcesBox').style.display = 'none';
+  await comBotaoOcupado(async btn => {
+    if (modoBusca === 'conferencia') {
+      if (!pesquisaValida()) {
+        await novaPesquisa(ctx, btn);
+        renderizarConferencia(); switchTab('fontes');
+        const n = fontesMarcadas().length;
+        showToast(n ? `🔎 ${n} fonte${n > 1 ? 's' : ''} marcada${n > 1 ? 's' : ''}. Confira e clique em Gerar.` : '⚠️ Nenhuma fonte confiável. Marque alguma ou cole um link.');
+        return;
+      }
+      const fontes = fontesMarcadas();
+      if (!fontes.length) { switchTab('fontes'); showToast('⚠️ Marque ao menos uma fonte ou cole um link confiável.'); return; }
+      await gerarDescricao(ctx, fontes, btn);
+      switchTab('html');
+    } else {
+      const res = await novaPesquisa(ctx, btn);
+      const fontes = [...pesquisaAtual.candidatos.filter(c => c.manual), ...selecionarAuto(res.candidatos)].slice(0, 6);
+      pesquisaAtual.candidatos.forEach(c => { c.marcada = fontes.includes(c); });
+      renderizarConferencia();
+      await gerarDescricao(ctx, fontes, btn);
+    }
+  });
+}
+
+async function refazerPesquisa() {
+  const ctx = validarEntrada(); if (!ctx) return;
+  await comBotaoOcupado(async btn => { await novaPesquisa(ctx, btn); renderizarConferencia(); });
+}
+
+const tituloDaPagina = raw => ((raw || '').match(/^#{1,2}\s+(.+)$/m) || [])[1]?.trim().slice(0, 120) || '';
+
+async function adicionarLinkManual() {
+  const input = document.getElementById('confUrl'), url = input.value.trim();
+  const ctx = validarEntrada(); if (!ctx) return;
+  if (!/^https?:\/\/[^\s.]+\.\S+$/.test(url)) { showToast('⚠️ Cole o link completo (começando por https://).'); input.focus(); return; }
+  if (!pesquisaValida()) pesquisaAtual = { chave: chavePesquisa(), perfil: analisarTitulo(ctx.titulo), ean: eanDasInstrucoes() || undefined, candidatos: [] };
+  if (pesquisaAtual.candidatos.some(c => c.url === url)) { showToast('Esse link já está na lista.'); return; }
+
+  const btnAdd = document.getElementById('btnConfAdd');
+  btnAdd.disabled = true; btnAdd.textContent = 'A ler…';
+  try {
+    const d = await tavily('extract', {
+      urls: [url], extract_depth: 'advanced', format: 'markdown',
+      query: 'especificações ficha técnica dimensões peso altura largura comprimento', chunks_per_source: 5
+    }, ctx.tavilyKey);
+    const raw = d.results?.[0]?.raw_content || '';
+    if (!raw.trim()) throw new Error(d.failed_results?.[0]?.error || 'a página não devolveu conteúdo');
+    const c = avaliarFonte({ url, title: tituloDaPagina(raw) || hostDe(url), content: raw, raw_content: raw, score: 1, manual: true }, pesquisaAtual.perfil, pesquisaAtual.ean);
+    c.marcada = true;
+    pesquisaAtual.candidatos.unshift(c);
+    input.value = '';
+    renderizarConferencia(); switchTab('fontes'); atualizarBotaoGerar();
+    showToast(c.medidas.length || (raw.match(/\d/g) || []).length > 40 ? '✓ Link adicionado às fontes.' : '⚠️ Link adicionado, mas a página trouxe pouco conteúdo técnico.');
+  } catch (e) {
+    showToast('⚠️ Não foi possível ler o link: ' + e.message);
+  } finally {
+    btnAdd.disabled = false; btnAdd.textContent = '+ Adicionar';
+  }
+}
+document.getElementById('confUrl').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); adicionarLinkManual(); } });
 
 // --- FUNÇÕES DE CÓPIA ---
 function obterTextoCodigo() {
@@ -750,6 +1102,7 @@ function salvarRascunhoIa() {
 
 [tituloEl, instrEl].forEach(el => el.addEventListener('input', () => {
   atualizarContador();
+  atualizarBotaoGerar();
   clearTimeout(rascunhoTimerIa); rascunhoTimerIa = setTimeout(salvarRascunhoIa, 400);
 }));
 
@@ -761,6 +1114,9 @@ function limparCampos() {
   document.getElementById('sourcesBox').style.display = 'none';
   document.getElementById('sourcesList').innerHTML = '';
   document.getElementById('avisoValidacao').style.display = 'none';
+  pesquisaAtual = null; document.getElementById('confUrl').value = '';
+  renderizarConferencia(); atualizarBotaoGerar();
+  if (document.getElementById('tab-fontes').classList.contains('active')) switchTab('html');
   clearTimeout(rascunhoTimerIa);
   localStorage.removeItem(CHAVE_RASCUNHO_IA);
   atualizarContador();
@@ -781,6 +1137,167 @@ document.addEventListener('keydown', e => {
   }
   atualizarContador();
 })();
+aplicarModoBusca();
+
+// --- BANCADA DE TESTES DA BUSCA (só com ?debug=1) ---
+// Uso no console (F12):
+//   bancadaTavily({ modelo: 'Z790 Aero G', marca: 'Gigabyte', oficial: ['gigabyte.com'], urlOficial: 'https://…' })
+//   bancadaLote([{ titulo: '…', modelo: '…', marca: '…', ean: '…', oficial: ['…'], urlOficial: '…' }, …])
+//   bancadaResumo()  → tabela "antes × variações" de tudo que já foi rodado nesta aba
+if (DEBUG) {
+  const SUFIXOS = 'ti|super|xt|xtx|x|pro|max|plus|m|mini|lite|se|ax|wifi|elite|ultra|v2|v3';
+  const normB = normTxt;
+  const historicoBancada = [];
+
+  const linhasMedida = txt => [...new Set((txt || '').split(/\n|(?<=[.;|])\s+/).map(l => l.replace(/\s+/g, ' ').trim())
+    .filter(l => l.length >= 4 && l.length <= 220 && RE_MEDIDA.test(l) && /\d/.test(l)))];
+
+  // Classifica se o título/URL da página é do modelo exato, de uma variante (ex.: 4060 → 4060 Ti) ou de outro produto
+  const classificador = modelo => {
+    const partes = normB(modelo).split(/[^a-z0-9]+/).filter(Boolean).map(escRe);
+    if (!partes.length) return () => 'sem modelo';
+    const base = partes.join('[\\s\\-_]*');
+    const exato = new RegExp(`(^|[^a-z0-9])${base}(?![a-z0-9])`);
+    const variante = new RegExp(`(^|[^a-z0-9])${base}[\\s\\-_]*(${SUFIXOS})(?![a-z0-9])`);
+    return (titulo, url) => {
+      let u = url || ''; try { u = decodeURIComponent(u); } catch (e) {}
+      const t = normB(`${titulo} ${u}`);
+      if (variante.test(t)) return 'VARIANTE';
+      if (exato.test(t)) return 'exato';
+      return 'ausente';
+    };
+  };
+
+  const chamarTavily = async (endpoint, body, chave) => {
+    const t0 = performance.now();
+    let r, auth = 'bearer';
+    try {
+      r = await fetch(`https://api.tavily.com/${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${chave}` }, body: JSON.stringify({ ...body, include_usage: true }) });
+    } catch (e) {
+      // Se o header Authorization for bloqueado (CORS), tenta o formato antigo com a chave no corpo
+      auth = 'body';
+      r = await fetch(`https://api.tavily.com/${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, api_key: chave, include_usage: true }) });
+    }
+    const d = await r.json();
+    if (!r.ok) throw new Error(`${r.status} ${d.detail?.error || d.message || 'erro Tavily'}`);
+    return { ...d, auth, ms: Math.round(performance.now() - t0) };
+  };
+
+  window.bancadaTavily = async (opts = {}) => {
+    const chave = keyTavily.value.trim();
+    if (!chave) { console.warn('Preencha a chave Tavily na página.'); return; }
+    const titulo = opts.titulo || tituloEl.value.trim();
+    const ean = opts.ean || (instrEl.value.match(/\b\d{13}\b/) || [])[0];
+    const modelo = opts.modelo || '';
+    const marca = opts.marca || '';
+    const oficial = opts.oficial || [];
+    if (!titulo) { console.warn('Informe { titulo } ou preencha o Nome do Produto.'); return; }
+
+    const q = titulo.replace(/para PC|Iluminado|Preto|Branco|Com Fio/gi, '').replace(/\s+/g, ' ').trim();
+    const base = { max_results: 6, include_answer: false, include_raw_content: true, exclude_domains: DOMINIOS_RUINS };
+    const classificar = classificador(modelo);
+
+    const variacoes = [
+      { id: 'V0 antiga', consultas: [
+        { query: `${q} ficha técnica especificações`, search_depth: 'advanced', chunks_per_source: 3 },
+        { query: `${q} dimensões peso altura largura comprimento embalagem`, search_depth: 'advanced', chunks_per_source: 3 },
+        ean && { query: ean, search_depth: 'basic' }
+      ] },
+      modelo && { id: 'V1 exact_match', consultas: [ { query: `${marca} "${modelo}" especificações dimensões peso`.trim(), search_depth: 'advanced', chunks_per_source: 3, exact_match: true } ] },
+      { id: 'V2 country brazil', consultas: [ { query: `${q} ficha técnica especificações`, search_depth: 'advanced', chunks_per_source: 3, country: 'brazil' } ] },
+      { id: 'V3 domínios prefer', consultas: [ { query: `${q} especificações dimensões peso`, search_depth: 'advanced', chunks_per_source: 3, include_domains: [...oficial, ...LOJAS_BR], include_domains_mode: 'prefer' } ] },
+      ean && { id: 'V4 EAN advanced', consultas: [ { query: ean, search_depth: 'advanced', chunks_per_source: 3 } ] }
+    ].filter(Boolean).map(v => ({ ...v, consultas: v.consultas.filter(Boolean) }));
+
+    console.group(`[bancada] ${titulo}${modelo ? ` · modelo "${modelo}"` : ' · (sem modelo: V1 e coluna "página" ficam de fora)'}`);
+    const resumo = [];
+
+    for (const v of variacoes) {
+      let res = [], creditos = 0, ms = 0, auth = '', erro = '';
+      for (const c of v.consultas) {
+        try {
+          const d = await chamarTavily('search', { ...base, ...c }, chave);
+          res.push(...(d.results || [])); creditos += d.usage?.credits || 0; ms += d.ms; auth = d.auth;
+        } catch (e) { erro += e.message + ' '; }
+      }
+      const unicos = [...new Map(res.map(r => [r.url.split('#')[0], r])).values()].sort((a, b) => (b.score || 0) - (a.score || 0));
+      const linhas = unicos.map((r, i) => {
+        let host = ''; try { host = new URL(r.url).hostname.replace(/^www\./, ''); } catch (e) {}
+        const med = linhasMedida(r.raw_content || r.content);
+        return {
+          pos: i + 1, host, pagina: modelo ? classificar(r.title, r.url) : '—',
+          oficial: oficial.some(d => host === d || host.endsWith('.' + d)),
+          score: +(r.score || 0).toFixed(3), medidas: med.length, embalagem: med.filter(l => RE_EMBALAGEM.test(l)).length,
+          titulo: (r.title || '').slice(0, 70), url: r.url
+        };
+      });
+      console.groupCollapsed(`${v.id} — ${linhas.length} resultados únicos${erro ? ' · ERRO: ' + erro : ''}`);
+      console.table(linhas);
+      console.groupEnd();
+      const top5 = linhas.slice(0, 5);
+      resumo.push({
+        produto: titulo.slice(0, 40), variacao: v.id, resultados: linhas.length,
+        top5_exato: modelo ? top5.filter(l => l.pagina === 'exato').length : '—',
+        top5_variante: modelo ? top5.filter(l => l.pagina === 'VARIANTE').length : '—',
+        top5_ausente: modelo ? top5.filter(l => l.pagina === 'ausente').length : '—',
+        oficial_top5: oficial.length ? top5.some(l => l.oficial) : '—',
+        top5_c_medidas: top5.filter(l => l.medidas).length,
+        creditos, ms, auth, erro: erro.trim()
+      });
+    }
+
+    // Busca nova (a que o botão usa hoje): mesmas colunas + o que o modo automático mandaria para a IA
+    try {
+      const t0 = performance.now();
+      const nova = await pesquisarFontes({ titulo, instrucoes: ean || '', tavilyKey: chave });
+      const top5 = nova.candidatos.slice(0, 5).map(c => ({ ...c, pagina: modelo ? classificar(c.title, c.url) : '—' }));
+      const auto = selecionarAuto(nova.candidatos);
+      resumo.push({
+        produto: titulo.slice(0, 40), variacao: 'NOVA busca', resultados: nova.candidatos.length,
+        top5_exato: modelo ? top5.filter(l => l.pagina === 'exato').length : '—',
+        top5_variante: modelo ? top5.filter(l => l.pagina === 'VARIANTE').length : '—',
+        top5_ausente: modelo ? top5.filter(l => l.pagina === 'ausente').length : '—',
+        oficial_top5: top5.some(c => c.tipo === 'oficial'), top5_c_medidas: top5.filter(c => c.medidas.length).length,
+        creditos: nova.creditos, ms: Math.round(performance.now() - t0), auth: 'bearer',
+        erro: `auto usaria ${auto.length}: ${auto.map(c => `${c.host}(${c.nivel})`).join(', ')}`
+      });
+    } catch (e) {
+      resumo.push({ produto: titulo.slice(0, 40), variacao: 'NOVA busca', erro: e.message });
+    }
+
+    if (opts.urlOficial) {
+      try {
+        const d = await chamarTavily('extract', { urls: [opts.urlOficial], extract_depth: 'advanced', query: 'especificações dimensões peso altura largura comprimento', chunks_per_source: 5 }, chave);
+        const txt = d.results?.[0]?.raw_content || '';
+        const med = linhasMedida(txt);
+        console.groupCollapsed(`V5 extract (página oficial) — ${txt.length} caracteres, ${med.length} linhas de medida`);
+        console.log(opts.urlOficial);
+        if (d.failed_results?.length) console.warn('Falhou:', d.failed_results);
+        console.log('Linhas de medida:\n- ' + med.join('\n- '));
+        console.log('Conteúdo (início):\n' + txt.slice(0, 2500));
+        console.groupEnd();
+        resumo.push({ produto: titulo.slice(0, 40), variacao: 'V5 extract oficial', resultados: d.results?.length || 0, top5_exato: '—', top5_variante: '—', top5_ausente: '—', oficial_top5: true, top5_c_medidas: med.length ? 1 : 0, creditos: d.usage?.credits || 0, ms: d.ms, auth: d.auth, erro: d.failed_results?.length ? 'falhou' : '' });
+      } catch (e) {
+        resumo.push({ produto: titulo.slice(0, 40), variacao: 'V5 extract oficial', erro: e.message });
+      }
+    }
+
+    console.table(resumo);
+    console.groupEnd();
+    historicoBancada.push(...resumo);
+    return resumo;
+  };
+
+  window.bancadaLote = async lista => {
+    for (const item of lista) await window.bancadaTavily(item);
+    return window.bancadaResumo();
+  };
+
+  window.bancadaResumo = () => { console.table(historicoBancada); return historicoBancada; };
+
+  console.info('%c[debug] Modo diagnóstico ativo.', 'font-weight:bold', 'Gerar normalmente registra as fontes no console. Bancada: bancadaTavily({ modelo, marca, ean, oficial: [\'dominio.com\'], urlOficial }), bancadaLote([...]), bancadaResumo().');
+  showToast('🧪 Modo diagnóstico ativo (veja o console F12).');
+}
 </script>
 </body>
 </html>
