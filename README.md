@@ -68,6 +68,16 @@ Consulta local e instantânea da planilha oficial de produtos homologados da Ana
 
 ---
 
+### 4.2. 📦 Planilha de Compras (`leitor-planilha-compras.html`)
+Lê a planilha de compras do fornecedor e mostra uma ficha de cadastro por produto (uma linha da planilha = um produto).
+
+- **Formatos:** `.xlsx`, `.xls`, `.xlsm`, `.ods` (via SheetJS, carregado do CDN só quando necessário) e `.csv` (leitor próprio, funciona offline; detecta `;`, `,` ou tab e UTF-8 ou Windows-1252).
+- **Detecção do cabeçalho:** encontra sozinho a linha de títulos (PARTNUMBER, DESCRIÇÃO DO PRODUTO, EAN, NCM…), mesmo com linhas de título acima, e ignora linhas vazias ou de exemplo. Colunas não reconhecidas aparecem em *Outras colunas da planilha*.
+- **Medidas:** os três blocos repetidos de ALT/LARG/PROF/PESO no fim da planilha são separados em **Caixa Master** (com QTD), **Caixa do Produto** e **Produto (sem caixa)**.
+- **Cadastro:** cópia por campo, por bloco de medidas ou da ficha completa; aviso dos campos essenciais não preenchidos; filtro e navegação com as setas do teclado.
+
+---
+
 ### 5. 🔗 Validador / Buscador de Links (`buscador-links.html`)
 Ferramenta para validação, organização e gerenciamento rápido de URLs e links úteis da operação.
 
@@ -98,6 +108,7 @@ Hub-Ferramentas/
 ├── formatador-anuncios.html # Gerador e formatador manual de anúncios HTML
 ├── catalogo-busca-sap.html  # Buscador de tabelas e hierarquias do SAP
 ├── consulta-anatel.html     # Consulta de produtos homologados Anatel
+├── leitor-planilha-compras.html # Leitor da planilha de compras para cadastro
 ├── Produtos_Homologados_Anatel.csv # Planilha oficial da Anatel (lida automaticamente)
 ├── buscador-links.html      # Validador e gerenciador de links
 ├── dashboard-metricas.html  # Dashboard de métricas e KPIs operacionais
