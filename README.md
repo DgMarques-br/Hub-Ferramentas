@@ -74,7 +74,8 @@ Lê a planilha de compras do fornecedor e mostra uma ficha de cadastro por produ
 - **Formatos:** `.xlsx`, `.xls`, `.xlsm`, `.ods` (via SheetJS, carregado do CDN só quando necessário) e `.csv` (leitor próprio, funciona offline; detecta `;`, `,` ou tab e UTF-8 ou Windows-1252).
 - **Detecção do cabeçalho:** encontra sozinho a linha de títulos (PARTNUMBER, DESCRIÇÃO DO PRODUTO, EAN, NCM…), mesmo com linhas de título acima, e ignora linhas vazias ou de exemplo. Colunas não reconhecidas aparecem em *Outras colunas da planilha*.
 - **Medidas:** os três blocos repetidos de ALT/LARG/PROF/PESO no fim da planilha são separados em **Caixa Master** (com QTD), **Caixa do Produto** e **Produto (sem caixa)**.
-- **Cadastro:** cópia por campo, por bloco de medidas ou da ficha completa; aviso dos campos essenciais não preenchidos; filtro e navegação com as setas do teclado.
+- **Cadastro:** ficha no formato do cadastro de item do SAP (cabeçalho, *Geral*, *Dados de compra* e *Observações*); cópia por campo (medidas no formato `73cm` / `4,7kg`) ou da ficha completa; aviso dos campos essenciais não preenchidos; filtro e navegação com as setas do teclado.
+- **Painel lateral (`Ctrl + Shift + U`):** demais dados da planilha e o bloco **Catálogo SAP**, que busca Marca, Categoria e Hierarquia nas listas de `catalogo-busca-sap.html` (lidas em tempo de execução, sem duplicar dados). Marca e Categoria são só consulta; *Id Hierarquia* e *Hierarquia* são copiáveis. Exige servidor (GitHub Pages ou `python -m http.server`); via `file://` o navegador bloqueia a leitura do catálogo.
 
 ---
 

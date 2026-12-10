@@ -194,6 +194,103 @@
   .dv b.empty{ color:var(--ink-soft); font-weight:500; opacity:.6; }
   .dv.wide{ grid-column:1 / -1; }
 
+  /* ---------- Ficha no formato do cadastro de item (SAP) ---------- */
+  kbd{ font-family:var(--mono); font-size:10px; font-weight:800; padding:1px 5px; border-radius:4px; border:1px solid var(--line); background:var(--bg); color:var(--ink-soft); }
+  .d-head .pend{ margin-top:0; }
+  .sapform{ background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow-2); padding:18px 20px 20px; }
+  .sap-head{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 32px; padding-bottom:16px; }
+  .frow{ display:grid; grid-template-columns:170px minmax(0,1fr); gap:10px; align-items:center; padding:3px 0; }
+  .frow .fl{ font-size:12.5px; color:var(--ink-soft); font-weight:600; }
+  .frow.req .fl{ color:var(--ink); font-weight:800; }
+  .fbox{
+    min-height:31px; border:1px solid var(--line); border-radius:7px; padding:5px 10px; font-size:13.5px; font-weight:600;
+    display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; transition:var(--tr);
+  }
+  .fbox span{ overflow-wrap:anywhere; min-width:0; }
+  .fbox small{ margin-left:3px; color:var(--ink-soft); font-weight:700; font-size:11.5px; }
+  .fbox svg{ width:13px; height:13px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:0; color:var(--acc); transition:opacity .15s; }
+  .fbox.mono span{ font-family:var(--mono); font-size:13px; }
+  .fbox.filled{ background:color-mix(in srgb,var(--acc-wash) 55%,var(--paper)); border-color:color-mix(in srgb,var(--acc) 30%,var(--line)); cursor:copy; }
+  .fbox.filled:hover{ border-color:var(--acc); box-shadow:var(--ring); }
+  .fbox.filled:hover svg{ opacity:1; }
+  .fbox.miss{ border:1px dashed var(--amber); color:var(--amber); background:var(--amber-wash); font-size:12px; font-style:italic; }
+  .fbox.na{ border:1px dashed var(--line); background:transparent; color:var(--ink-soft); font-size:12.5px; opacity:.75; }
+
+  .stabs{ display:flex; gap:4px; border-bottom:1px solid var(--line); margin:0 -20px 16px; padding:0 20px; }
+  .stab{
+    border:1px solid transparent; border-bottom:none; background:transparent; color:var(--ink-soft); font-size:13px; font-weight:800;
+    padding:9px 18px; border-radius:10px 10px 0 0; cursor:pointer; margin-bottom:-1px; transition:var(--tr);
+  }
+  .stab:hover{ color:var(--acc); }
+  .stab.active{ background:var(--paper); color:var(--acc); border-color:var(--line); box-shadow:inset 0 2px 0 var(--acc); }
+  .stab-body{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 32px; align-items:start; }
+  .stab-body.obs{ display:block; }
+  .stab-body.obs.hidden{ display:none; }
+  .obs-texto{
+    width:100%; min-height:260px; resize:vertical; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink);
+    padding:12px 14px; font-size:13.5px; line-height:1.55; font-family:var(--sans); transition:var(--tr);
+  }
+  .obs-texto:focus{ outline:none; border-color:var(--acc); box-shadow:var(--ring); background:var(--paper); }
+  .snote.obs-nota{ margin-left:0; }
+  .obs-dot{ display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--amber); margin-left:5px; vertical-align:2px; }
+  .ssub{ font-size:12px; font-weight:800; color:var(--ink); text-decoration:underline; text-underline-offset:3px; margin:12px 0 6px; }
+  .scol > .ssub:first-child{ margin-top:0; }
+  .snote{ font-size:11.5px; color:var(--ink-soft); margin:4px 0 6px 180px; line-height:1.4; }
+  .snote b{ font-family:var(--mono); color:var(--ink); }
+  .sopts{ display:flex; gap:18px; flex-wrap:wrap; margin:4px 0 10px; }
+  .sopts.col{ flex-direction:column; gap:6px; margin-top:14px; }
+  .sradio, .scheck{ display:inline-flex; align-items:center; gap:7px; font-size:12.5px; color:var(--ink-soft); font-weight:600; }
+  .sradio i, .scheck i{ width:14px; height:14px; border:1.5px solid var(--line); background:var(--paper); flex:none; }
+  .sradio i{ border-radius:50%; }
+  .scheck i{ border-radius:3px; }
+  .sradio.on{ color:var(--ink); }
+  .sradio.on i{ border-color:var(--acc); background:radial-gradient(circle,var(--acc) 0 3.5px,var(--paper) 4px); }
+
+  /* ---------- Painel lateral (Ctrl + Shift + U) ---------- */
+  .painel{
+    position:fixed; top:0; right:0; height:100vh; width:min(440px,94vw); background:var(--bg); border-left:1px solid var(--line);
+    box-shadow:-18px 0 40px -20px rgba(0,0,0,.35); transform:translateX(100%); transition:transform var(--t-med) var(--ease);
+    display:flex; flex-direction:column; z-index:40; visibility:hidden;
+  }
+  .painel.open{ transform:none; visibility:visible; }
+  .painel-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:16px 18px; background:var(--paper); border-bottom:1px solid var(--line); }
+  .painel-head b{ font-family:var(--serif); font-size:17px; display:block; }
+  .painel-head small{ font-size:11.5px; color:var(--ink-soft); font-weight:600; }
+  .painel-body{ overflow:auto; padding:14px; display:flex; flex-direction:column; gap:12px; flex:1; }
+  .painel .fld{ grid-template-columns:110px minmax(0,1fr) auto; }
+  .painel .dims{ grid-template-columns:1fr; }
+  @media (min-width:1500px){ body.painel-aberto main{ padding-right:460px; max-width:none; } }
+
+  /* ---------- Catálogo SAP no painel ---------- */
+  .painel .frow{ grid-template-columns:110px minmax(0,1fr); }
+  .cat-sec{ border-color:color-mix(in srgb,var(--acc) 35%,var(--line)); }
+  .cat-link{ font-family:var(--sans); letter-spacing:0; text-transform:none; font-size:11.5px; font-weight:700; color:var(--ink-soft); text-decoration:none; }
+  .cat-link:hover{ color:var(--acc); }
+  .cat-load{ margin:0 0 8px; }
+  .combo{ position:relative; min-width:0; }
+  .cat-input{
+    width:100%; min-height:31px; border:1px solid var(--line); border-radius:7px; padding:5px 10px; font-size:13.5px; font-weight:600;
+    background:var(--paper); color:var(--ink); transition:var(--tr);
+  }
+  .cat-input:focus{ outline:none; border-color:var(--acc); box-shadow:var(--ring); }
+  .cat-input.picked{ background:color-mix(in srgb,var(--acc-wash) 35%,var(--paper)); }
+  .cat-input:disabled{ opacity:.55; }
+  .cat-res{
+    position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:5; list-style:none; margin:0; padding:4px;
+    background:var(--paper); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow-2); max-height:280px; overflow:auto;
+  }
+  .cat-res li{ padding:7px 9px; border-radius:7px; cursor:pointer; font-size:12.5px; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
+  .cat-res li.on, .cat-res li[data-i]:hover{ background:var(--acc-wash); }
+  .cat-res li b{ font-weight:700; }
+  .cat-res li small{ flex-basis:100%; color:var(--ink-soft); font-size:11px; }
+  .cat-res li.vazio{ color:var(--ink-soft); cursor:default; }
+  .cat-id{ font-family:var(--mono); font-size:10.5px; color:var(--ink-soft); margin-left:auto; }
+  .cat-note{ font-size:11px; font-weight:600; margin-top:4px; }
+  .cat-note .ok{ color:var(--teal); }
+  .cat-note .warn{ color:var(--amber); }
+  .cat-path{ font-size:11.5px; color:var(--ink-soft); margin:2px 0 0 120px; line-height:1.4; }
+  .cat-clear{ border:none; background:none; color:var(--red); font-size:11px; font-weight:700; cursor:pointer; padding:0 0 0 4px; }
+
   .hidden{ display:none !important; }
 
   .toast{
@@ -213,6 +310,13 @@
     .workspace{ grid-template-columns:1fr; }
     .list-card{ position:static; max-height:320px; }
     .sections{ grid-template-columns:1fr; }
+  }
+  @media (max-width:1150px){
+    .sap-head, .stab-body{ grid-template-columns:1fr; }
+  }
+  @media (max-width:640px){
+    .frow{ grid-template-columns:1fr; gap:3px; }
+    .snote{ margin-left:0; }
   }
   @media (max-width:640px){
     .subtitle{ display:none; }
@@ -277,6 +381,17 @@
     </div>
   </section>
 </main>
+
+<aside class="painel" id="painel" aria-hidden="true" aria-label="Mais informações do produto">
+  <div class="painel-head">
+    <div>
+      <b>Mais informações</b>
+      <small>Dados da planilha que não entram em Geral / Dados de compra</small>
+    </div>
+    <button class="copy" type="button" id="btnFecharPainel" title="Fechar (Esc ou Ctrl+Shift+U)" aria-label="Fechar painel">✕</button>
+  </div>
+  <div class="painel-body" id="painelBody"></div>
+</aside>
 
 <div class="toast" id="toast" role="status"></div>
 
@@ -651,6 +766,7 @@ async function lerArquivo(file){
     abaAtual = abas.reduce((bi, a, i) => (a.produtos.length > abas[bi].produtos.length ? i : bi), 0);
     montarSeletorAbas();
     abrirAba(abaAtual);
+    carregarCatalogo();
     $('uploadView').classList.add('hidden');
     $('resultView').classList.remove('hidden');
     setStatus('');
@@ -727,7 +843,8 @@ function canal(nome, v){
 
 function comUnidade(v, un){
   if(!v) return '';
-  return /[a-z]/i.test(v) ? v : `${v} ${un}`;
+  /* Formato do SAP: unidade colada ao número (73cm / 4,7kg) */
+  return /[a-z]/i.test(v) ? v.replace(/\s+(cm|kg|g)$/i, '$1') : `${v}${un}`;
 }
 
 function textoMedidas(d, g){
@@ -743,7 +860,7 @@ function textoMedidas(d, g){
 function cardDim(g, d){
   d = d || {};
   const info = DIM_GROUPS[g] || { titulo: g, sub: '' };
-  const cel = (rot, v, un, wide) => `<div class="dv${wide ? ' wide' : ''}" data-copy="${esc(v)}" data-label="${esc(rot)} (${esc(info.titulo)})" title="Clique para copiar">
+  const cel = (rot, v, un, wide) => `<div class="dv${wide ? ' wide' : ''}" data-copy="${esc(un === 'un' ? v : comUnidade(v, un))}" data-label="${esc(rot)} (${esc(info.titulo)})" title="Clique para copiar">
       <span>${rot}</span><b class="${v ? '' : 'empty'}">${v ? esc(comUnidade(v, un)) : '—'}</b></div>`;
   const resumo = textoMedidas(d, g);
   return `<div class="dim">
@@ -757,26 +874,87 @@ function cardDim(g, d){
   </div>`;
 }
 
-function fichaTexto(p){
-  const linhas = [];
-  for(const k of Object.keys(FIELDS)) if(p.f[k]) linhas.push(`${FIELDS[k].label}: ${p.f[k]}`);
-  for(const g of Object.keys(p.dims)){
-    const t = textoMedidas(p.dims[g], g);
-    if(t) linhas.push(`${(DIM_GROUPS[g] || { titulo: g }).titulo}: ${t}`);
-  }
-  for(const e of p.extras) linhas.push(`${e.label}: ${e.value}`);
-  return linhas.join('\n');
+/* =====================================================================
+   Ficha no formato do cadastro de item do SAP (cabeçalho + Geral + Dados de compra)
+   ===================================================================== */
+const ORIGENS = {
+  '0': 'Nacional, exceto as indicadas nos códigos 3 a 5',
+  '1': 'Estrangeira - Importação direta, exceto a indicada no código 6',
+  '2': 'Estrangeira - Adquirida no mercado interno, exceto a indicada no código 7',
+  '3': 'Nacional, com Conteúdo de Importação superior a 40% e inferior ou igual a 70%',
+  '4': 'Nacional, produzida conforme os processos produtivos básicos',
+  '5': 'Nacional, com Conteúdo de Importação inferior ou igual a 40%',
+  '6': 'Estrangeira - Importação direta, sem similar nacional, constante em lista da CAMEX',
+  '7': 'Estrangeira - Adquirida no mercado interno, sem similar nacional, constante em lista da CAMEX',
+  '8': 'Nacional, com Conteúdo de Importação superior a 70%'
+};
+
+/* CST da planilha -> "Fonte do produto" do SAP (o 1º dígito do CST de 3 dígitos é a origem) */
+function fonteProduto(cst){
+  const d = String(cst || '').replace(/\D/g, '');
+  const o = d.length === 3 || d.length === 1 ? d[0] : null;
+  return o && ORIGENS[o] ? ORIGENS[o] : (cst || '');
 }
+
+/* NCM no formato exibido pelo SAP: 8528.72.00 */
+function fmtNCM(v){
+  const d = String(v || '').replace(/\D/g, '');
+  return d.length === 8 ? `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6)}` : (v || '');
+}
+
+const soNumero = v => String(v || '').replace(/\s*(cm|kg|g|m)\s*$/i, '').trim();
+const paraFloat = v => { const n = parseFloat(soNumero(v).replace(/\./g, '').replace(',', '.')); return isFinite(n) ? n : NaN; };
+
+/* Volume em cm³ (comprimento × largura × altura, todos em cm) */
+function volumeCM3(d){
+  const c = paraFloat(d.prof), l = paraFloat(d.larg), a = paraFloat(d.alt);
+  if([c, l, a].some(isNaN)) return '';
+  return String(+(c * l * a).toFixed(2)).replace('.', ',');
+}
+
+/* Observações: bloco de notas por produto, guardado neste navegador */
+const chaveObs = p => 'comprasObs:' + (p.f.partnumber || p.f.ean || p.f.descricao || `linha${p.linha}`);
+const lerObs = p => { try{ return localStorage.getItem(chaveObs(p)) || ''; }catch(e){ return ''; } };
+function salvarObs(p, txt){
+  try{ txt.trim() ? localStorage.setItem(chaveObs(p), txt) : localStorage.removeItem(chaveObs(p)); }catch(e){}
+}
+
+/* Linha "rótulo + caixa" no estilo do formulário do SAP.
+   estado: valor preenchido | 'miss' (coluna existe na planilha, mas veio vazia) | 'na' (não vem na planilha) */
+function frow(label, valor, op = {}){
+  const { req, mono, na, unidade, copia, hint } = op;
+  let box;
+  if(na){
+    box = `<div class="fbox na" title="${esc(hint || 'Não vem na planilha de compras — preencher no SAP')}">${valor ? esc(valor) : ''}</div>`;
+  } else if(!valor){
+    box = `<div class="fbox miss" title="Coluna vazia na planilha">não informado</div>`;
+  } else {
+    const c = copia ?? valor;
+    box = `<div class="fbox filled${mono ? ' mono' : ''}" data-copy="${esc(c)}" data-label="${esc(label)}" title="Clique para copiar">
+      <span>${esc(valor)}${unidade ? `<small>${unidade}</small>` : ''}</span>${ICON_COPY}</div>`;
+  }
+  return `<div class="frow${req ? ' req' : ''}"><div class="fl">${esc(label)}${req ? ' *' : ''}</div>${box}</div>`;
+}
+
+const radio = (txt, on) => `<span class="sradio${on ? ' on' : ''}"><i></i>${esc(txt)}</span>`;
+const check = txt => `<span class="scheck"><i></i>${esc(txt)}</span>`;
+
+let abaFicha = 'geral';
 
 function renderDetalhe(){
   const box = $('detail');
-  if(!filtrados.length){ box.innerHTML = ''; return; }
+  if(!filtrados.length){ box.innerHTML = ''; renderPainel(); return; }
   const p = produtos[selecionado];
   const pos = filtrados.indexOf(selecionado);
   const pend = pendencias(p);
   const f = p.f;
-  const grupos = DIM_ORDER.filter(g => g in p.dims || abas[abaAtual].layout.dimCols.length === 0)
-    .concat(Object.keys(p.dims).filter(g => !DIM_ORDER.includes(g)));
+  const cx = p.dims.caixa || {};
+  const master = p.dims.master || {};
+  const vol = volumeCM3(cx);
+  const dim = (rot, v) => {
+    const un = rot === 'Peso' ? 'kg' : 'cm';
+    return frow(rot, soNumero(v), { unidade: un, copia: comUnidade(soNumero(v), un) });
+  };
 
   box.innerHTML = `
     <div class="d-head">
@@ -785,58 +963,334 @@ function renderDetalhe(){
         <div class="d-nav">
           <button class="btn" type="button" data-nav="-1" ${pos <= 0 ? 'disabled' : ''} title="Anterior (↑)">← Anterior</button>
           <button class="btn" type="button" data-nav="1" ${pos >= filtrados.length - 1 ? 'disabled' : ''} title="Próximo (↓)">Próximo →</button>
+          <button class="btn" type="button" id="btnPainel" title="Informações que não entram nestas abas">Mais informações <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>U</kbd></button>
           <button class="btn primary" type="button" id="btnFicha">📋 Copiar ficha</button>
         </div>
-      </div>
-      <h2 class="d-title" data-copy="${esc(f.descricao)}" data-label="Descrição" title="Clique para copiar a descrição">${esc(f.descricao || '(sem descrição)')}</h2>
-      <div class="d-chips">
-        ${f.marca ? `<span class="chip">${esc(f.marca)}</span>` : ''}
-        ${f.categoria ? `<span class="chip">${esc(f.categoria)}</span>` : ''}
-        ${f.partnumber ? `<span class="chip" style="font-family:var(--mono)">${esc(f.partnumber)}</span>` : ''}
-        ${f.curva ? `<span class="chip">Curva ${esc(f.curva)}</span>` : ''}
       </div>
       ${pend.length
         ? `<div class="pend">⚠ Não preenchido na planilha: ${pend.map(esc).join(', ')}.</div>`
         : `<div class="pend ok">✓ Campos essenciais para o cadastro preenchidos.</div>`}
     </div>
 
-    <div class="sections">
-      <div class="sec">
-        <h3>Identificação</h3>
-        ${['partnumber', 'ean', 'skuForn', 'anatel', 'registro'].map(k => campo(k, p)).join('')}
-      </div>
-      <div class="sec">
-        <h3>Produto</h3>
-        ${['fabricante', 'marca', 'categoria', 'cor', 'voltagem', 'garantia'].map(k => campo(k, p)).join('')}
-      </div>
-      <div class="sec">
-        <h3>Fiscal</h3>
-        ${['ncm', 'cst', 'cest'].map(k => campo(k, p)).join('')}
-      </div>
-      <div class="sec">
-        <h3>Compras &amp; canais de venda</h3>
-        ${['previsao', 'curva', 'vm'].map(k => campo(k, p)).join('')}
-        <div class="fld"><div class="lbl">Disponível em</div>
-          <div class="canais">${canal('Loja física', f.loja)}${canal('Site', f.site)}${canal('Marketplace', f.marketplace)}</div><span></span></div>
-      </div>
-
-      <div class="sec full">
-        <h3>Dimensões e peso</h3>
-        <div class="dims">${grupos.map(g => cardDim(g, p.dims[g])).join('')}</div>
+    <div class="sapform">
+      <div class="sap-head">
+        <div>
+          ${frow('Nº do item', '', { na: true, hint: 'Gerado no SAP' })}
+          ${frow('Descrição', f.descricao, { req: true })}
+          ${frow('Nome estrangeiro', '', { na: true })}
+          ${frow('Tipo de item', 'Itens', { na: true, hint: 'Padrão do SAP' })}
+          ${frow('Grupo de itens', f.categoria, { req: true })}
+          ${frow('Grupo de UM', '', { na: true })}
+          ${frow('Lista de preços', '', { na: true })}
+        </div>
+        <div>
+          ${frow('Sku', f.skuForn, { mono: true })}
+          ${frow('Part Number', f.partnumber, { mono: true })}
+          ${frow('Código de barras', f.ean, { mono: true })}
+          ${frow('Preço unitário', '', { na: true })}
+        </div>
       </div>
 
-      <div class="sec full">
-        <h3>Conteúdo, especificações e fotos</h3>
-        ${['conteudo', 'especificacoes', 'fotos'].map(k => campo(k, p)).join('')}
+      <div class="stabs" role="tablist">
+        <button type="button" class="stab${abaFicha === 'geral' ? ' active' : ''}" data-aba="geral" role="tab" aria-selected="${abaFicha === 'geral'}">Geral</button>
+        <button type="button" class="stab${abaFicha === 'compra' ? ' active' : ''}" data-aba="compra" role="tab" aria-selected="${abaFicha === 'compra'}">Dados de compra</button>
+        <button type="button" class="stab${abaFicha === 'obs' ? ' active' : ''}" data-aba="obs" role="tab" aria-selected="${abaFicha === 'obs'}">Observações${lerObs(p).trim() ? ' <span class="obs-dot" title="Há anotações"></span>' : ''}</button>
       </div>
 
-      ${p.extras.length ? `<div class="sec full"><h3>Outras colunas da planilha</h3>
-        ${p.extras.map(e => `<div class="fld"><div class="lbl">${esc(e.label)}</div><div class="val">${/https?:\/\//.test(e.value) ? linkify(e.value) : esc(e.value)}</div>
-          <button class="copy" type="button" data-copy="${esc(e.value)}" data-label="${esc(e.label)}" title="Copiar">${ICON_COPY}</button></div>`).join('')}
-      </div>` : ''}
+      <div class="stab-body${abaFicha === 'geral' ? '' : ' hidden'}">
+        <div class="scol">
+          <div class="sopts">${check('Sujeito a retenção de imposto')}${check('Não aplicar grupos de descontos')}</div>
+          ${frow('Fabricante', f.fabricante)}
+          ${frow('Identificador adicional', '', { na: true })}
+          ${frow('Tipo de envio', '', { na: true })}
+          <div class="ssub">Nºs de série e de lote</div>
+          ${frow('Administrar item por', '', { na: true })}
+          <div class="sopts col">${radio('Ativo')}${radio('Inativo')}${radio('Avançado')}</div>
+        </div>
+        <div class="scol">
+          <div class="ssub">Classificação de itens p/impostos</div>
+          <div class="sopts">${radio('Serviço')}${radio('Material', true)}</div>
+          ${frow('Tipo de material', '', { na: true })}
+          ${frow('Código NCM', fmtNCM(f.ncm), { mono: true })}
+          ${frow('Código CEST', f.cest, { mono: true })}
+          ${frow('Código NVE', '', { na: true })}
+          ${frow('Código Produto DNF', '', { na: true })}
+          ${frow('Grupo de materiais', '', { na: true })}
+          ${frow('Isenção do TIPI', '', { na: true })}
+          ${frow('Fonte do produto', fonteProduto(f.cst))}
+          ${f.cst ? `<div class="snote">CST na planilha: <b>${esc(f.cst)}</b></div>` : ''}
+          ${frow('Observações', '', { na: true })}
+        </div>
+      </div>
+
+      <div class="stab-body${abaFicha === 'compra' ? '' : ' hidden'}">
+        <div class="scol">
+          ${frow('Fornecedor preferencial', '', { na: true })}
+          ${frow('Nº catálogo do fabricante', f.partnumber, { mono: true })}
+          ${frow('Nome da UM de compras', '', { na: true })}
+          ${frow('Itens por unidade de compra', '1', { na: true, hint: 'Padrão do SAP' })}
+          ${frow('Nome da UM de embalagem', '', { na: true })}
+          ${frow('Quantidade por embalagem', master.qtd)}
+          <div class="snote">Quantidade por embalagem = QTD da caixa master.</div>
+        </div>
+        <div class="scol">
+          <div class="ssub">Medidas da caixa do produto</div>
+          ${dim('Comprimento', cx.prof)}
+          ${dim('Largura', cx.larg)}
+          ${dim('Altura', cx.alt)}
+          ${frow('Volume', vol, { na: !vol, unidade: 'cm³', copia: vol && `${vol}cm3`, hint: 'Calculado a partir das medidas' })}
+          ${dim('Peso', cx.peso)}
+          <div class="snote">Comprimento = PROF. da caixa do produto. As medidas da caixa master e do produto sem caixa ficam em Mais informações.</div>
+        </div>
+      </div>
+
+      <div class="stab-body obs${abaFicha === 'obs' ? '' : ' hidden'}">
+        <textarea id="obsTexto" class="obs-texto" placeholder="Anotações livres sobre este produto…" spellcheck="true">${esc(lerObs(p))}</textarea>
+        <div class="snote obs-nota">Salvo automaticamente neste navegador, separado por produto. Não entra na cópia da ficha.</div>
+      </div>
     </div>`;
 
+  $('obsTexto').addEventListener('input', e => salvarObs(p, e.target.value));
+
   $('btnFicha').onclick = e => copiar(fichaTexto(p), 'Ficha completa', e.currentTarget);
+  $('btnPainel').onclick = () => togglePainel();
+  renderPainel();
+}
+
+/* =====================================================================
+   Catálogo SAP (Marca, Categoria, Id Hierarquia, Hierarquia)
+   Fonte única: as listas embutidas em catalogo-busca-sap.html, lidas em tempo de execução.
+   ===================================================================== */
+const CAT = { promise: null, dados: null, erro: null };
+
+function carregarCatalogo(){
+  if(CAT.promise) return CAT.promise;
+  CAT.promise = fetch('catalogo-busca-sap.html', { cache: 'no-cache' })
+    .then(r => { if(!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); })
+    .then(txt => {
+      const lista = nome => {
+        const m = txt.match(new RegExp(`const ${nome} = (\\[[\\s\\S]*?\\]);\\s*\\n`));
+        if(!m) throw new Error(`lista ${nome} não encontrada no catálogo`);
+        return JSON.parse(m[1]);
+      };
+      const H = lista('HIERARQUIA'), M = lista('MARCA'), C = lista('CATEGORIA');
+      for(const x of H){ x._n = norm(x.nome); x._b = norm(`${x.id} ${x.nome} ${x.caminho}`); }
+      for(const x of [...M, ...C]){ x._n = norm(x.nome); x._b = norm(`${x.id} ${x.nome}`); }
+      CAT.dados = { hier: H, marca: M, categoria: C };
+      if(filtrados.length) renderPainel();
+      return CAT.dados;
+    })
+    .catch(e => {
+      console.error(e);
+      CAT.erro = location.protocol === 'file:'
+        ? 'O navegador bloqueia a leitura do catálogo quando a página é aberta direto do arquivo (file://). Abra pelo GitHub Pages ou por um servidor local.'
+        : `Não foi possível ler o catálogo (catalogo-busca-sap.html): ${e.message}`;
+      if(filtrados.length) renderPainel();
+    });
+  return CAT.promise;
+}
+
+function buscarCatalogo(tipo, q){
+  if(!CAT.dados) return [];
+  const qn = norm(q), tokens = qn.split(' ').filter(Boolean);
+  if(!tokens.length) return [];
+  const score = x => (x._n === qn || x.id === q.trim() ? 0 : x._n.startsWith(qn) ? 1 : x._n.includes(qn) ? 2 : 3);
+  return CAT.dados[tipo]
+    .filter(x => tokens.every(t => x._b.includes(t)))
+    .sort((a, b) => score(a) - score(b) || a.nome.length - b.nome.length)
+    .slice(0, 30);
+}
+
+/* Escolhas do catálogo ficam guardadas por produto, como as observações */
+const chaveSAP = p => 'comprasSAP:' + (p.f.partnumber || p.f.ean || p.f.descricao || `linha${p.linha}`);
+const lerSAP = p => { try{ return JSON.parse(localStorage.getItem(chaveSAP(p))) || {}; }catch(e){ return {}; } };
+function salvarSAP(p, sel){
+  try{ Object.keys(sel).length ? localStorage.setItem(chaveSAP(p), JSON.stringify(sel)) : localStorage.removeItem(chaveSAP(p)); }catch(e){}
+}
+const limpo = x => x && { id: x.id, nome: x.nome, ...(x.caminho ? { caminho: x.caminho } : {}) };
+
+/* Marca/Categoria: usa a escolha salva; senão, a correspondência exata do valor da planilha */
+function efetivoSAP(p, tipo, sel){
+  if(sel[tipo]) return sel[tipo];
+  const v = norm(p.f[tipo]);
+  return v && CAT.dados ? CAT.dados[tipo].find(x => x._n === v) || null : null;
+}
+
+function blocoCatalogo(p){
+  const sel = lerSAP(p);
+  const status = CAT.erro ? `<div class="pend">⚠ ${esc(CAT.erro)}</div>`
+    : !CAT.dados ? '<div class="snote cat-load"><span class="spinner"></span>Carregando catálogo…</div>' : '';
+
+  const linhaVisual = (tipo, rotulo) => {
+    const ef = efetivoSAP(p, tipo, sel);
+    const planilha = p.f[tipo];
+    let nota = '';
+    if(CAT.dados){
+      if(ef) nota = `<span class="ok">✓ No catálogo · ID ${esc(ef.id)}</span>`;
+      else if(planilha) nota = `<span class="warn">“${esc(planilha)}” da planilha não está no catálogo — digite no campo para pesquisar.</span>`;
+    }
+    return `<div class="frow cat-row">
+      <div class="fl">${rotulo}</div>
+      <div class="combo">
+        <input class="cat-input${ef ? ' picked' : ''}" data-tipo="${tipo}" value="${esc(ef ? ef.nome : planilha)}"
+          placeholder="Buscar ${rotulo.toLowerCase()}…" autocomplete="off" spellcheck="false" ${CAT.dados ? '' : 'disabled'}>
+        <ul class="cat-res" hidden></ul>
+        ${nota ? `<div class="cat-note">${nota}</div>` : ''}
+      </div>
+    </div>`;
+  };
+
+  const h = sel.hier;
+  const caixaCopia = (rot, v, mono) => v
+    ? `<div class="fbox filled${mono ? ' mono' : ''}" data-copy="${esc(v)}" data-label="${rot}" title="Clique para copiar"><span>${esc(v)}</span>${ICON_COPY}</div>`
+    : `<div class="fbox na">selecione na busca</div>`;
+
+  return `<div class="sec cat-sec">
+    <h3>Catálogo SAP <a class="cat-link" href="catalogo-busca-sap.html" target="_blank" rel="noopener">abrir catálogo ↗</a></h3>
+    ${status}
+    ${linhaVisual('marca', 'Marca')}
+    ${linhaVisual('categoria', 'Categoria')}
+    <div class="frow cat-row">
+      <div class="fl">Buscar hierarquia</div>
+      <div class="combo">
+        <input class="cat-input" data-tipo="hier" placeholder="Nome, caminho ou ID…" autocomplete="off" spellcheck="false" ${CAT.dados ? '' : 'disabled'}>
+        <ul class="cat-res" hidden></ul>
+      </div>
+    </div>
+    <div class="frow"><div class="fl">Id Hierarquia</div>${caixaCopia('Id Hierarquia', h && h.id, true)}</div>
+    <div class="frow"><div class="fl">Hierarquia</div>${caixaCopia('Hierarquia', h && h.nome)}</div>
+    ${h ? `<div class="cat-path">${esc(h.caminho)} <button type="button" class="cat-clear" data-limpar="hier">limpar</button></div>` : ''}
+  </div>`;
+}
+
+let catAtivo = -1;
+function mostrarResultados(input){
+  const tipo = input.dataset.tipo, ul = input.parentElement.querySelector('.cat-res');
+  const res = buscarCatalogo(tipo, input.value);
+  catAtivo = res.length ? 0 : -1;
+  ul._res = res;
+  if(!input.value.trim()){ ul.hidden = true; return; }
+  ul.innerHTML = res.length ? res.map((x, i) => `<li data-i="${i}" class="${i === 0 ? 'on' : ''}">
+      <b>${esc(x.nome)}</b><span class="cat-id">ID ${esc(x.id)}</span>
+      ${x.caminho ? `<small>${esc(x.caminho)}</small>` : ''}</li>`).join('')
+    : '<li class="vazio">Nenhum resultado no catálogo.</li>';
+  ul.hidden = false;
+}
+
+function escolherCatalogo(input, i){
+  const ul = input.parentElement.querySelector('.cat-res');
+  const item = ul._res && ul._res[i];
+  if(!item) return;
+  const p = produtos[selecionado], sel = lerSAP(p);
+  sel[input.dataset.tipo] = limpo(item);
+  salvarSAP(p, sel);
+  renderPainel();
+  if(input.dataset.tipo === 'hier') showToast(`Hierarquia ${item.id} · ${item.nome} selecionada`);
+}
+
+function ligarCatalogo(corpo){
+  corpo.querySelectorAll('.cat-input').forEach(input => {
+    const ul = input.parentElement.querySelector('.cat-res');
+    input.addEventListener('input', () => mostrarResultados(input));
+    input.addEventListener('focus', () => { if(input.value.trim() && !input.classList.contains('picked')) mostrarResultados(input); });
+    input.addEventListener('blur', () => setTimeout(() => { ul.hidden = true; }, 120));
+    input.addEventListener('keydown', e => {
+      const itens = [...ul.querySelectorAll('li[data-i]')];
+      if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+        if(ul.hidden || !itens.length) return;
+        e.preventDefault();
+        catAtivo = (catAtivo + (e.key === 'ArrowDown' ? 1 : -1) + itens.length) % itens.length;
+        itens.forEach((li, i) => li.classList.toggle('on', i === catAtivo));
+        itens[catAtivo].scrollIntoView({ block: 'nearest' });
+      } else if(e.key === 'Enter'){
+        if(!ul.hidden && catAtivo >= 0){ e.preventDefault(); escolherCatalogo(input, catAtivo); }
+      } else if(e.key === 'Escape' && !ul.hidden){
+        e.stopPropagation(); ul.hidden = true;
+      }
+    });
+    input.addEventListener('change', () => {
+      /* Campo de marca/categoria apagado: volta a usar o valor da planilha */
+      if(!input.value.trim() && input.dataset.tipo !== 'hier'){
+        const p = produtos[selecionado], sel = lerSAP(p);
+        delete sel[input.dataset.tipo]; salvarSAP(p, sel);
+      }
+    });
+    ul.addEventListener('mousedown', e => {
+      const li = e.target.closest('li[data-i]');
+      if(li){ e.preventDefault(); escolherCatalogo(input, Number(li.dataset.i)); }
+    });
+  });
+  const limpar = corpo.querySelector('[data-limpar]');
+  if(limpar) limpar.addEventListener('click', () => {
+    const p = produtos[selecionado], sel = lerSAP(p);
+    delete sel.hier; salvarSAP(p, sel); renderPainel();
+  });
+}
+
+/* =====================================================================
+   Painel lateral (Ctrl + Shift + U): tudo o que não entra em Geral / Dados de compra
+   ===================================================================== */
+function renderPainel(){
+  const corpo = $('painelBody');
+  if(!filtrados.length){ corpo.innerHTML = '<p class="snote">Nenhum produto selecionado.</p>'; return; }
+  const p = produtos[selecionado], f = p.f;
+  corpo.innerHTML = `
+    ${blocoCatalogo(p)}
+    <div class="sec">
+      <h3>Produto</h3>
+      ${['marca', 'cor', 'voltagem', 'garantia', 'registro', 'anatel'].map(k => campo(k, p)).join('')}
+    </div>
+    <div class="sec">
+      <h3>Compras &amp; canais de venda</h3>
+      ${['previsao', 'curva', 'vm'].map(k => campo(k, p)).join('')}
+      <div class="canais" style="margin-top:8px">${canal('Loja física', f.loja)}${canal('Site', f.site)}${canal('Marketplace', f.marketplace)}</div>
+    </div>
+    <div class="sec">
+      <h3>Conteúdo, especificações e fotos</h3>
+      ${['conteudo', 'especificacoes', 'fotos'].map(k => campo(k, p)).join('')}
+    </div>
+    <div class="sec">
+      <h3>Outras medidas</h3>
+      <div class="dims">${cardDim('master', p.dims.master)}${cardDim('produto', p.dims.produto)}</div>
+    </div>
+    ${p.extras.length ? `<div class="sec"><h3>Outras colunas da planilha</h3>
+      ${p.extras.map(e => `<div class="fld"><div class="lbl">${esc(e.label)}</div><div class="val">${/https?:\/\//.test(e.value) ? linkify(e.value) : esc(e.value)}</div>
+        <button class="copy" type="button" data-copy="${esc(e.value)}" data-label="${esc(e.label)}" title="Copiar">${ICON_COPY}</button></div>`).join('')}
+    </div>` : ''}`;
+  ligarCatalogo(corpo);
+}
+
+function togglePainel(forcar){
+  const pn = $('painel');
+  const abrir = forcar ?? !pn.classList.contains('open');
+  pn.classList.toggle('open', abrir);
+  pn.setAttribute('aria-hidden', String(!abrir));
+  document.body.classList.toggle('painel-aberto', abrir);
+}
+
+/* Texto da ficha na mesma ordem do cadastro no SAP */
+function fichaTexto(p){
+  const f = p.f, cx = p.dims.caixa || {}, m = p.dims.master || {};
+  const L = [];
+  const add = (rot, v) => { if(v) L.push(`${rot}: ${v}`); };
+  L.push('== Cabeçalho ==');
+  add('Descrição', f.descricao); add('Grupo de itens', f.categoria); add('Sku', f.skuForn);
+  add('Part Number', f.partnumber); add('Código de barras', f.ean);
+  L.push('', '== Geral ==');
+  add('Fabricante', f.fabricante); add('Código NCM', fmtNCM(f.ncm)); add('Código CEST', f.cest);
+  add('Fonte do produto', fonteProduto(f.cst));
+  L.push('', '== Dados de compra ==');
+  add('Nº catálogo do fabricante', f.partnumber); add('Quantidade por embalagem', m.qtd);
+  add('Comprimento', comUnidade(soNumero(cx.prof), 'cm')); add('Largura', comUnidade(soNumero(cx.larg), 'cm'));
+  add('Altura', comUnidade(soNumero(cx.alt), 'cm')); add('Volume', volumeCM3(cx) && volumeCM3(cx) + 'cm3');
+  add('Peso', comUnidade(soNumero(cx.peso), 'kg'));
+  const hier = lerSAP(p).hier;
+  if(hier){ L.push('', '== Catálogo SAP =='); add('Id Hierarquia', hier.id); add('Hierarquia', hier.nome); }
+  L.push('', '== Mais informações ==');
+  for(const k of ['marca', 'cor', 'voltagem', 'garantia', 'registro', 'anatel', 'previsao', 'curva', 'vm', 'loja', 'site', 'marketplace', 'conteudo', 'especificacoes', 'fotos']) add(FIELDS[k].label, f[k]);
+  for(const g of ['master', 'produto']){ const t = textoMedidas(p.dims[g] || {}, g); if(t) add(DIM_GROUPS[g].titulo, t); }
+  for(const e of p.extras) add(e.label, e.value);
+  return L.join('\n');
 }
 
 function selecionar(i, rolar){
@@ -879,16 +1333,27 @@ $('plist').addEventListener('click', e => {
   if(li) selecionar(Number(li.dataset.i));
 });
 
-$('detail').addEventListener('click', e => {
-  const nav = e.target.closest('[data-nav]');
-  if(nav){ navegar(Number(nav.dataset.nav)); return; }
+function cliqueCopia(e){
   if(e.target.closest('a')) return;
   const c = e.target.closest('[data-copy]');
   if(c && !c.disabled) copiar(c.dataset.copy, c.dataset.label || 'Valor', c);
+}
+
+$('detail').addEventListener('click', e => {
+  const nav = e.target.closest('[data-nav]');
+  if(nav){ navegar(Number(nav.dataset.nav)); return; }
+  const aba = e.target.closest('[data-aba]');
+  if(aba){ abaFicha = aba.dataset.aba; renderDetalhe(); return; }
+  cliqueCopia(e);
 });
+$('painelBody').addEventListener('click', cliqueCopia);
+$('btnFecharPainel').addEventListener('click', () => togglePainel(false));
 
 document.addEventListener('keydown', e => {
   if($('resultView').classList.contains('hidden')) return;
+  /* Ctrl + Shift + U abre/fecha o painel lateral; Esc fecha */
+  if(e.ctrlKey && e.shiftKey && (e.key === 'U' || e.key === 'u' || e.code === 'KeyU')){ e.preventDefault(); togglePainel(); return; }
+  if(e.key === 'Escape' && $('painel').classList.contains('open')){ togglePainel(false); return; }
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
   if(e.key === 'ArrowDown' || e.key === 'ArrowRight'){ e.preventDefault(); navegar(1); }
   if(e.key === 'ArrowUp' || e.key === 'ArrowLeft'){ e.preventDefault(); navegar(-1); }
