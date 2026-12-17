@@ -173,15 +173,53 @@
   .feito .concluir{ background:none; border-color:var(--line); color:var(--ink-soft); font-weight:700; }
   .feito .concluir::before{ content:none; }
   .feito .concluir:hover{ border-color:var(--ink-soft); color:var(--ink); }
-  .editor{ margin-top:14px; max-width:720px; }
-  .editor-acoes{ display:flex; align-items:center; gap:14px; margin-top:10px; }
+  /* O título cobre a linha inteira: clicar em qualquer ponto do pedido abre a conversa */
+  .pedido{ position:relative; cursor:pointer; }
+  .p-abrir{ border:none; background:none; padding:0; font:inherit; letter-spacing:inherit; color:inherit; text-align:left; cursor:pointer; overflow-wrap:anywhere; }
+  .p-abrir::after{ content:""; position:absolute; inset:0; }
+  .p-abrir:focus-visible{ outline:none; }
+  .p-abrir:focus-visible::after{ outline:2px solid var(--acc); outline-offset:-3px; border-radius:var(--r-lg); }
+  .p-acoes, .sku{ position:relative; z-index:1; }
+  .sku{ cursor:text; }
+  .ultima div{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+  .selo.nova{ background:var(--acc); color:var(--paper); }
+
   .vazio{ text-align:center; color:var(--ink-soft); font-size:15px; line-height:1.5; padding:72px 20px; }
 
   dialog{ border:1px solid var(--line); border-radius:var(--r-lg); background:var(--paper); color:var(--ink); padding:26px; width:min(480px,calc(100vw - 32px)); box-shadow:var(--shadow-2); }
-  dialog::backdrop{ background:rgba(10,15,13,.6); }
+  dialog::backdrop{ background:rgba(10,15,13,.55); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
   .equipe-form{ display:flex; gap:8px; margin:16px 0; }
   .equipe-lista{ list-style:none; padding:0; margin:0 0 18px; max-height:260px; overflow:auto; }
   .equipe-lista li{ display:flex; justify-content:space-between; gap:12px; align-items:center; border-top:1px solid var(--line); padding:10px 0; font-size:14px; overflow-wrap:anywhere; }
+
+  /* ---------- Conversa do pedido ---------- */
+  html:has(dialog[open]){ overflow:hidden; scrollbar-gutter:stable; }
+  @keyframes abrirChat{ from{ opacity:0; transform:translateY(14px) scale(.98); } }
+  .chat{ padding:0; width:min(760px,calc(100vw - 32px)); height:min(820px,calc(100dvh - 48px)); max-height:none; overflow:hidden; }
+  .chat[open]{ display:flex; flex-direction:column; animation:abrirChat .22s ease-out; }
+  .chat-topo{ display:flex; gap:16px; align-items:flex-start; padding:22px 24px; border-bottom:1px solid var(--line); }
+  .chat-topo .marca{ width:46px; height:46px; border-radius:13px; font-size:16px; }
+  .chat-info{ flex:1; min-width:0; }
+  .chat-info h2{ font-family:var(--sans); font-size:19px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; max-height:5.4em; overflow:auto; }
+  .chat-fechar{ width:40px; height:40px; padding:0; font-size:20px; line-height:1; flex:0 0 auto; }
+  .chat-msgs{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:16px; padding:24px; background:var(--bg); margin:0; list-style:none; }
+  .msg{ max-width:min(80%,56ch); align-self:flex-start; }
+  .msg:first-child{ margin-top:auto; }
+  .msg-quem{ font-size:12px; color:var(--ink-soft); margin:0 0 5px; }
+  .msg-quem b{ color:var(--ink); }
+  .msg.equipe .msg-quem b{ color:var(--teal); }
+  .msg-texto{ background:var(--paper); border:1px solid var(--line); border-radius:4px 16px 16px 16px; padding:10px 14px; font-size:14.5px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; width:fit-content; }
+  .msg.equipe .msg-texto{ background:var(--teal-wash); border-color:transparent; }
+  .msg.minha{ align-self:flex-end; }
+  .msg.minha .msg-quem{ text-align:right; }
+  .msg.minha .msg-texto{ margin-left:auto; background:var(--acc); border-color:transparent; color:var(--paper); border-radius:16px 4px 16px 16px; }
+  .chat-vazio{ margin:auto; text-align:center; color:var(--ink-soft); font-size:14.5px; line-height:1.5; max-width:36ch; }
+  .chat-form{ padding:16px 24px 18px; border-top:1px solid var(--line); }
+  .chat-linha{ display:flex; gap:10px; align-items:flex-end; }
+  .chat-form textarea.entrada{ min-height:48px; max-height:160px; resize:none; field-sizing:content; }
+  .chat-form .btn-acao{ height:48px; border-radius:12px; }
+  .chat-form .dica{ margin-top:8px; }
+  .chat-form .aviso{ margin-bottom:12px; }
 
   .toast{ position:fixed; left:50%; bottom:24px; transform:translate(-50%,20px); background:var(--ink); color:var(--bg); padding:12px 20px; border-radius:12px; font-size:14px; font-weight:700; opacity:0; pointer-events:none; transition:opacity .2s ease,transform .2s ease; max-width:calc(100vw - 32px); }
   .toast.on{ opacity:1; transform:translate(-50%,0); }
@@ -197,6 +235,9 @@
     .pedido{ padding:20px 16px; column-gap:12px; } .pedido > .marca{ width:36px; height:36px; border-radius:11px; font-size:13px; }
     .p-acoes{ grid-column:1/-1; } .p-acoes.da-equipe{ display:flex; flex-wrap:wrap; } .p-acoes .danger{ margin-left:auto; }
     .entrada, .filtros .entrada{ font-size:16px; }
+    .chat{ width:100vw; max-width:none; height:100dvh; margin:0; border:none; border-radius:0; }
+    .chat-topo{ padding:16px; gap:12px; } .chat-msgs{ padding:16px; } .chat-form{ padding:12px 16px 16px; } .chat-form .dica{ display:none; }
+    .msg{ max-width:88%; }
     .lista-topo h2{ font-size:26px; }
     .seg{ display:flex; width:100%; } .seg button{ flex:1; padding:9px 6px; }
     .filtros select.entrada{ flex:1 1 100%; min-width:0; }
@@ -279,6 +320,26 @@
   </div>
 </main>
 
+<dialog class="chat" id="chat" aria-labelledby="chatTitulo">
+  <div class="chat-topo">
+    <span id="chatMarca"></span>
+    <div class="chat-info">
+      <div class="p-canal" id="chatCanal"></div>
+      <div class="p-titulo"><h2 id="chatTitulo"></h2><span class="sku" id="chatSku"></span></div>
+    </div>
+    <button class="btn chat-fechar" id="chatFechar" type="button" aria-label="Fechar conversa">×</button>
+  </div>
+  <ul class="chat-msgs" id="chatMsgs" role="log" aria-label="Mensagens" tabindex="0"></ul>
+  <form class="chat-form" id="chatForm">
+    <div class="aviso" id="avisoChat" role="alert" hidden></div>
+    <div class="chat-linha">
+      <textarea class="entrada" id="chatTexto" rows="1" maxlength="1000" placeholder="Escreva uma mensagem" aria-label="Mensagem"></textarea>
+      <button class="btn btn-acao" id="chatEnviar" type="submit">Enviar</button>
+    </div>
+    <p class="dica">Enter envia. Shift + Enter pula linha.</p>
+  </form>
+</dialog>
+
 <dialog id="dlgEquipe" aria-labelledby="equipeTitulo">
   <h2 id="equipeTitulo">Equipe de anúncios</h2>
   <p class="dica">Quem estiver aqui vê todos os pedidos e pode concluí-los. Use o e-mail da conta Google da pessoa.</p>
@@ -346,7 +407,10 @@ let fb, db, auth, authMod;
 let user = null, isAdmin = false, isEquipe = false, visao = "meus";
 let fontes = {};          // resultado de cada consulta ativa: nome -> pedidos
 let filtroStatus = "todos";
-let editId = null, editDraft = "";
+let chatId = null, chatPedido = null, chatNovas = [], pararChat = null;
+const rascunhos = {};     // texto ainda não enviado, por pedido
+let vistos = {};          // hora da última mensagem lida, por pedido (fica neste navegador)
+
 let pararLista = [], pararPapel = null, pararEquipe = null;
 
 function mostrarAviso(el, msg){ el.textContent = msg || ""; el.hidden = !msg; }
@@ -400,29 +464,30 @@ function pedidosAtuais(){
   return [...porId.values()];
 }
 
-// Cada visão edita a própria observação: a equipe, a dela; quem pediu, a do pedido.
-const campoObs = () => visao === "equipe" ? "observacaoEquipe" : "observacao";
+// Pedidos antigos guardavam uma observação de cada lado; elas abrem a conversa como primeiras mensagens.
+function mensagensIniciais(p){
+  const m = [];
+  if (p.observacao) m.push({ texto: p.observacao, autorId: p.autorId, autorNome: p.autorNome || p.autorEmail, equipe: false, em: p.observacaoEm || p.criadoEm });
+  if (p.observacaoEquipe) m.push({ texto: p.observacaoEquipe, autorId: null, autorNome: p.observacaoEquipePor || "Equipe", equipe: true, em: p.observacaoEquipeEm });
+  return m.sort((a, b) => ms(a.em) - ms(b.em));
+}
+const ultimaMensagem = p => p.ultimaMsg || mensagensIniciais(p).at(-1);
+const temNova = p => !!p.ultimaMsg && p.ultimaMsg.autorId !== user.uid && ms(p.ultimaMsg.em) > (vistos[p.id] || 0);
+const htmlSelo = p => p.status === "concluido" ? `<span class="selo concluido">Concluído</span>` : `<span class="selo pendente">Pendente</span>`;
+const htmlQuem = m => `<b>${m.autorId === user.uid ? "Você" : esc(m.autorNome)}</b>${m.equipe ? " (equipe)" : ""}${m.em ? ` · ${fmtData(m.em)}` : ""}`;
 
 function htmlPedido(p){
   const equipe = visao === "equipe", feito = p.status === "concluido", autor = p.autorId === user.uid;
-  const podeObservar = equipe || (autor && !feito), editando = podeObservar && editId === p.id;
-  const alvo = `${esc(p.produto)}, ${esc(nomeEtiqueta(p.etiqueta))}`;
-  const editor = `<div class="editor"><textarea class="entrada" id="editObs" maxlength="1000" aria-label="${equipe ? "Observação da equipe" : "Observação do pedido"}" placeholder="${equipe ? "Ex.: aguardando fotos do produto" : "Ex.: mudança de preço, prazo, link…"}">${esc(editDraft)}</textarea>
-      <div class="editor-acoes"><button class="btn" type="button" data-act="salvar" data-id="${p.id}">Salvar observação</button><button class="btn-link" type="button" data-act="fechar" data-id="${p.id}">Descartar</button></div></div>`;
-  const obsPedido = editando && !equipe ? editor : p.observacao
-    ? `<div class="obs"><b>Observação do pedido${p.observacaoEm ? ` · atualizada em ${fmtData(p.observacaoEm)}` : ""}</b><div>${esc(p.observacao)}</div></div>` : "";
-  const obsEquipe = editando && equipe ? editor : p.observacaoEquipe
-    ? `<div class="obs equipe"><b>Observação da equipe${p.observacaoEquipePor ? ` · ${esc(p.observacaoEquipePor)}` : ""}</b><div>${esc(p.observacaoEquipe)}</div></div>` : "";
+  const alvo = `${esc(p.produto)}, ${esc(nomeEtiqueta(p.etiqueta))}`, ultima = ultimaMensagem(p);
   let acoes = equipe ? `<button class="concluir" type="button" data-act="marcar" data-id="${p.id}" aria-label="${feito ? "Reabrir" : "Concluir"}: ${alvo}">${feito ? "Reabrir" : "Concluir"}</button>` : "";
-  if (podeObservar && !editando) acoes += `<button class="btn-link" type="button" data-act="editar" data-id="${p.id}" aria-label="${p[campoObs()] ? "Editar" : "Adicionar"} observação: ${alvo}">${p[campoObs()] ? "Editar" : "Adicionar"} observação</button>`;
+  acoes += `<button class="btn-link" type="button" data-act="conversar" data-id="${p.id}" aria-label="Abrir conversa: ${alvo}">Abrir conversa</button>`;
   if (isAdmin || (autor && !feito)) acoes += `<button class="btn-link danger" type="button" data-act="excluir" data-id="${p.id}" aria-label="Excluir pedido: ${alvo}">Excluir</button>`;
   return `<li class="pedido ${feito ? "feito" : ""}">
     ${htmlMarca(ETIQUETAS.find(e => e.id === p.etiqueta)?.canal) || "<span></span>"}
     <div class="p-corpo">
-      <div class="p-canal"><b>${esc(nomeEtiqueta(p.etiqueta))}</b><span class="selo ${feito ? "concluido" : "pendente"}">${feito ? "Concluído" : "Pendente"}</span></div>
-      <div class="p-titulo"><h3 class="p-produto">${esc(p.produto)}</h3>${p.sku ? `<span class="sku">${esc(p.sku)}</span>` : ""}</div>
-      ${obsPedido}
-      ${obsEquipe}
+      <div class="p-canal"><b>${esc(nomeEtiqueta(p.etiqueta))}</b>${htmlSelo(p)}${temNova(p) ? `<span class="selo nova">Nova mensagem</span>` : ""}</div>
+      <div class="p-titulo"><h3 class="p-produto"><button class="p-abrir" type="button" data-act="conversar" data-id="${p.id}">${esc(p.produto)}</button></h3>${p.sku ? `<span class="sku">${esc(p.sku)}</span>` : ""}</div>
+      ${ultima ? `<div class="obs ultima ${ultima.equipe ? "equipe" : ""}"><b>Última mensagem · ${htmlQuem(ultima).replace(/<\/?b>/g, "")}</b><div>${esc(ultima.texto)}</div></div>` : ""}
       <p class="p-meta">Pedido ${equipe ? `por ${esc(p.autorNome || p.autorEmail)} ` : ""}em ${fmtData(p.criadoEm)}${feito ? ` · Concluído${p.concluidoPor ? ` por ${esc(p.concluidoPor)}` : ""} em ${fmtData(p.concluidoEm)}` : ""}</p>
     </div>
     ${acoes ? `<div class="p-acoes ${equipe ? "da-equipe" : ""}">${acoes}</div>` : ""}
@@ -439,6 +504,10 @@ function render(){
   const carregado = Object.keys(fontes).length === (equipe ? 2 : 1);
   if (!carregado) { $("resumo").textContent = ""; $("barra").style.width = "0"; $("lista").innerHTML = `<li class="vazio">Carregando pedidos…</li>`; return; }
 
+  if (chatId) {
+    const aberto = pedidosAtuais().find(p => p.id === chatId);
+    if (aberto) { chatPedido = aberto; marcarVisto(aberto); renderChat(); }
+  }
   const todos = pedidosAtuais(), pend = todos.filter(p => p.status !== "concluido").length, conc = todos.length - pend;
   $("resumo").textContent = !todos.length ? "" : equipe && conc >= MAX_CONCLUIDOS
     ? `${pend} pendente${pend === 1 ? "" : "s"}, com os últimos ${MAX_CONCLUIDOS} concluídos` : `${conc} de ${todos.length} concluído${todos.length === 1 ? "" : "s"}`;
@@ -457,21 +526,18 @@ function render(){
   lista.sort((a, b) => a.status !== b.status ? (a.status === "concluido" ? 1 : -1)
     : a.status === "concluido" ? ms(b.concluidoEm) - ms(a.concluidoEm) : ms(a.criadoEm) - ms(b.criadoEm));
 
-  // A lista é refeita a cada atualização do banco: preserva o foco e o cursor de quem está digitando.
+  // A lista é refeita a cada atualização do banco: devolve o foco ao mesmo botão.
   const foco = document.activeElement, dentro = $("lista").contains(foco);
-  const sel = dentro && foco.id === "editObs" ? [foco.selectionStart, foco.selectionEnd] : null;
   const chave = dentro && foco.dataset.act ? `[data-act="${foco.dataset.act}"][data-id="${foco.dataset.id}"]` : null;
 
   $("lista").innerHTML = lista.length ? lista.map(htmlPedido).join("")
     : `<li class="vazio">${todos.length ? "Nenhum pedido com estes filtros." : equipe ? "Nenhum pedido recebido ainda." : "Você ainda não fez nenhum pedido."}</li>`;
 
-  if (sel) { const t = $("editObs"); if (t) { t.focus(); t.setSelectionRange(...sel); } }
-  else if (chave) $("lista").querySelector(chave)?.focus();
+  if (chave) $("lista").querySelector(chave)?.focus();
 }
 
 ["busca", "filtroEtiqueta"].forEach(id => $(id).addEventListener("input", render));
 $("segStatus").addEventListener("click", e => { const b = e.target.closest("[data-st]"); if (b) { filtroStatus = b.dataset.st; render(); } });
-$("lista").addEventListener("input", e => { if (e.target.id === "editObs") editDraft = e.target.value; });
 $("lista").addEventListener("click", async e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const { act, id } = el.dataset, ref = fb.doc(db, COL_PEDIDOS, id), p = pedidosAtuais().find(x => x.id === id);
@@ -487,27 +553,90 @@ $("lista").addEventListener("click", async e => {
         ? { status: "concluido", concluidoEm: fb.serverTimestamp(), concluidoPor: nomeUsuario() }
         : { status: "pendente", concluidoEm: fb.deleteField(), concluidoPor: fb.deleteField() });
       toast(concluir ? "Pedido concluído" : "Pedido voltou para pendente");
-    } else if (act === "editar") {
-      if (editId && editId !== id && editDraft.trim() !== (pedidosAtuais().find(x => x.id === editId)?.[campoObs()] || "")
-          && !confirm("Descartar a observação que ainda não foi salva?")) return;
-      editId = id; editDraft = p[campoObs()] || ""; render(); $("editObs").focus();
-    } else if (act === "fechar") {
-      editId = null; render();
-    } else if (act === "salvar") {
-      el.disabled = true;
-      const t = editDraft.trim();
-      await fb.updateDoc(ref, visao !== "equipe" ? { observacao: t, observacaoEm: fb.serverTimestamp() } : t
-        ? { observacaoEquipe: t, observacaoEquipePor: nomeUsuario(), observacaoEquipeEm: fb.serverTimestamp() }
-        : { observacaoEquipe: fb.deleteField(), observacaoEquipePor: fb.deleteField(), observacaoEquipeEm: fb.deleteField() });
-      if (editId === id) editId = null;
-      render(); toast(t ? "Observação salva" : "Observação removida");
+    } else if (act === "conversar") {
+      abrirChat(p);
     } else if (act === "excluir") {
-      if (!confirm(`Excluir o pedido "${p.produto}" (${nomeEtiqueta(p.etiqueta)})?`)) return;
-      await fb.deleteDoc(ref); toast("Pedido excluído");
+      if (!confirm(`Excluir o pedido "${p.produto}" (${nomeEtiqueta(p.etiqueta)}) e a conversa dele?`)) return;
+      // O Firestore não apaga subcoleções sozinho: as mensagens saem junto, no mesmo lote (limite de 500 por lote).
+      const msgs = (await fb.getDocs(colMensagens(id))).docs;
+      while (msgs.length > 400) { const parte = fb.writeBatch(db); msgs.splice(0, 400).forEach(m => parte.delete(m.ref)); await parte.commit(); }
+      const lote = fb.writeBatch(db); msgs.forEach(m => lote.delete(m.ref)); lote.delete(ref);
+      await lote.commit();
+      toast("Pedido excluído");
     }
     aviso("");
   } catch (err) { aviso(erroTexto(err)); render(); }
 });
+
+/* ---------- Conversa ---------- */
+const colMensagens = id => fb.collection(db, COL_PEDIDOS, id, "mensagens");
+
+function marcarVisto(p){
+  const em = ms(p.ultimaMsg?.em);
+  if (!em || (vistos[p.id] || 0) >= em) return;
+  vistos[p.id] = em;
+  localStorage.setItem("pedidosVistos_" + user.uid, JSON.stringify(vistos));
+}
+
+function abrirChat(p){
+  chatId = p.id; chatPedido = p; chatNovas = null;
+  $("chatTexto").value = rascunhos[p.id] || ""; mostrarAviso($("avisoChat"), "");
+  marcarVisto(p); renderChat(); render();
+  $("chat").showModal(); $("chatTexto").focus();
+  pararChat = fb.onSnapshot(fb.query(colMensagens(p.id), fb.orderBy("criadoEm")), snap => {
+    chatNovas = snap.docs.map(d => { const m = d.data({ serverTimestamps: "estimate" }); return { ...m, em: m.criadoEm }; });
+    renderChat();
+  }, err => { chatNovas = []; renderChat(); mostrarAviso($("avisoChat"), erroTexto(err)); });
+}
+
+function renderChat(){
+  const p = chatPedido, lista = $("chatMsgs");
+  $("chatMarca").innerHTML = htmlMarca(ETIQUETAS.find(e => e.id === p.etiqueta)?.canal);
+  $("chatCanal").innerHTML = `<b>${esc(nomeEtiqueta(p.etiqueta))}</b>${htmlSelo(p)}`;
+  $("chatTitulo").textContent = p.produto; $("chatSku").textContent = p.sku || "";
+  const msgs = [...mensagensIniciais(p), ...(chatNovas || [])];
+  // Só desce sozinho se a pessoa já estava no fim, para não atrapalhar quem relê mensagens antigas.
+  const noFim = lista.scrollHeight - lista.scrollTop - lista.clientHeight < 80, antes = lista.childElementCount;
+  lista.innerHTML = msgs.map(m => `<li class="msg ${m.equipe ? "equipe" : ""} ${m.autorId === user.uid ? "minha" : ""}"><p class="msg-quem">${htmlQuem(m)}</p><div class="msg-texto">${esc(m.texto)}</div></li>`).join("")
+    || `<li class="chat-vazio">${chatNovas ? (visao === "equipe" ? "Nenhuma mensagem ainda. Escreva para quem fez o pedido." : "Nenhuma mensagem ainda. Escreva para a equipe de cadastro.") : "Carregando conversa…"}</li>`;
+  if (noFim || antes <= 1 || msgs.at(-1)?.autorId === user.uid) lista.scrollTop = lista.scrollHeight;
+}
+
+$("chatTexto").addEventListener("input", () => { if (chatId) rascunhos[chatId] = $("chatTexto").value; });
+$("chatTexto").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("chatForm").requestSubmit(); }
+});
+$("chatForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const id = chatId, texto = $("chatTexto").value.trim(), btn = $("chatEnviar");
+  if (!id || !texto || btn.disabled) return;
+  btn.disabled = true;
+  try {
+    // A mensagem e o resumo mostrado na lista são gravados juntos.
+    const base = { texto, autorId: user.uid, autorNome: nomeUsuario(), equipe: isEquipe };
+    const lote = fb.writeBatch(db);
+    lote.set(fb.doc(colMensagens(id)), { ...base, criadoEm: fb.serverTimestamp() });
+    lote.update(fb.doc(db, COL_PEDIDOS, id), { ultimaMsg: { ...base, em: fb.serverTimestamp() } });
+    await lote.commit();
+    // Mantém o que a pessoa já começou a digitar enquanto a mensagem era enviada.
+    if ((rascunhos[id] || "").trim() === texto) { delete rascunhos[id]; if (chatId === id) $("chatTexto").value = ""; }
+    if (chatId === id) mostrarAviso($("avisoChat"), "");
+  } catch (err) { if (chatId === id) mostrarAviso($("avisoChat"), "Mensagem não enviada. " + erroTexto(err)); }
+  btn.disabled = false;
+  if (chatId === id) $("chatTexto").focus();
+});
+// O evento "close" do navegador chega com atraso; a limpeza é feita na hora para que nada
+// recebido nesse intervalo conte como lido. Pode ser chamada mais de uma vez.
+function fecharChat(){
+  const id = chatId;
+  pararChat?.(); pararChat = null; chatId = null; chatPedido = null;
+  if ($("chat").open) $("chat").close();
+  if (id) $("lista").querySelector(`.p-abrir[data-id="${id}"]`)?.focus();
+}
+$("chatFechar").addEventListener("click", fecharChat);
+$("chat").addEventListener("mousedown", e => { if (e.target === $("chat")) fecharChat(); }); // clique no fundo desfocado
+// Tecla Esc. Se já houver outra conversa aberta, o aviso é do fechamento anterior: ignora.
+$("chat").addEventListener("close", () => { if (!$("chat").open) fecharChat(); });
 
 $("segVisao").addEventListener("click", e => {
   const b = e.target.closest("[data-visao]");
@@ -516,7 +645,7 @@ $("segVisao").addEventListener("click", e => {
 
 function pararTudo(){ pararLista.forEach(f => f()); pararLista = []; }
 function assinarLista(){
-  pararTudo(); fontes = {}; editId = null; editDraft = ""; render();
+  pararTudo(); fontes = {}; render();
   const col = fb.collection(db, COL_PEDIDOS);
   // Cada consulta usa um só campo, portanto nenhuma exige criar índice composto no Firestore.
   const consultas = visao === "equipe"
@@ -561,9 +690,12 @@ function definirPapel(equipe){
 }
 
 function aoMudarSessao(u){
+  fecharChat(); // antes de trocar de usuário
   pararTudo(); pararPapel?.(); pararPapel = null;
   if ($("dlgEquipe").open) $("dlgEquipe").close();
-  user = u; isEquipe = false; visao = "meus"; fontes = {}; editId = null; aviso("");
+  user = u; isEquipe = false; visao = "meus"; fontes = {}; aviso("");
+  Object.keys(rascunhos).forEach(k => delete rascunhos[k]);
+  try { vistos = u && JSON.parse(localStorage.getItem("pedidosVistos_" + u.uid)) || {}; } catch { vistos = {}; }
   isAdmin = !!u && u.email === ADMIN_EMAIL;
   $("porta").hidden = !!u; $("app").hidden = !u;
   $("userName").hidden = $("btnSair").hidden = !u; $("btnEquipe").hidden = !isAdmin;

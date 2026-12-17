@@ -40,6 +40,16 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/equipe_anuncios/$(request.auth.token.email.lower())));
     }
 
+    // Mensagem assinada por quem está logado, com a hora do servidor; só a equipe assina como equipe.
+    function paMensagemValida(m, hora) {
+      return m.keys().hasOnly(['texto', 'autorId', 'autorNome', 'equipe', hora])
+        && m.texto is string && m.texto.size() >= 1 && m.texto.size() <= 1000
+        && m.autorId == request.auth.uid
+        && m.autorNome is string && m.autorNome.size() <= 200
+        && m[hora] == request.time
+        && (m.equipe == false || (m.equipe == true && paEquipe()));
+    }
+
     match /pedidos_anuncios/{id} {
       // Quem pede vê só os próprios pedidos; a equipe vê todos.
       allow read: if (paLogado() && resource.data.autorId == request.auth.uid) || paEquipe();
@@ -60,22 +70,31 @@ service cloud.firestore {
         && request.resource.data.autorEmail == request.auth.token.email
         && request.resource.data.autorNome is string && request.resource.data.autorNome.size() <= 200;
 
-      // A equipe altera apenas o andamento e a própria observação, nunca o pedido original.
-      // Quem pediu altera apenas a observação do pedido, enquanto ele estiver pendente.
+      // A equipe altera o andamento; a equipe e quem pediu atualizam o resumo da última mensagem.
+      // Ninguém altera o pedido original.
       allow update: if (paEquipe()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'concluidoEm',
-             'concluidoPor', 'observacaoEquipe', 'observacaoEquipePor', 'observacaoEquipeEm'])
-        && request.resource.data.status in ['pendente', 'concluido']
-        && request.resource.data.get('observacaoEquipe', '') is string
-        && request.resource.data.get('observacaoEquipe', '').size() <= 1000)
-        || (paLogado() && resource.data.autorId == request.auth.uid && resource.data.status == 'pendente'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['observacao', 'observacaoEm'])
-        && request.resource.data.observacao is string && request.resource.data.observacao.size() <= 1000
-        && request.resource.data.observacaoEm == request.time);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'concluidoEm', 'concluidoPor'])
+        && request.resource.data.status in ['pendente', 'concluido'])
+        || (((paLogado() && resource.data.autorId == request.auth.uid) || paEquipe())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ultimaMsg'])
+        && paMensagemValida(request.resource.data.ultimaMsg, 'em'));
 
       // Quem pediu pode cancelar enquanto estiver pendente.
       allow delete: if paAdmin()
         || (paLogado() && resource.data.autorId == request.auth.uid && resource.data.status == 'pendente');
+
+      // Conversa do pedido: só entre quem pediu e a equipe. Mensagens não podem ser editadas.
+      match /mensagens/{msgId} {
+        function pedido() {
+          return get(/databases/$(database)/documents/pedidos_anuncios/$(id)).data;
+        }
+        allow read: if paLogado() && (pedido().autorId == request.auth.uid || paEquipe());
+        allow create: if paLogado() && (pedido().autorId == request.auth.uid || paEquipe())
+          && paMensagemValida(request.resource.data, 'criadoEm');
+        // Apagadas somente junto com o pedido, por quem pode excluí-lo.
+        allow delete: if paAdmin()
+          || (paLogado() && pedido().autorId == request.auth.uid && pedido().status == 'pendente');
+      }
     }
 
     // Um documento por pessoa que faz anúncios; o ID é o e-mail em minúsculas.

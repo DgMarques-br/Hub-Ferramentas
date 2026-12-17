@@ -82,8 +82,9 @@ Lê a planilha de compras do fornecedor e mostra uma ficha de cadastro por produ
 ### 4.3. 📣 Pedidos de Anúncios (`pedidos-anuncios.html`)
 Solicitação de anúncios com login Google e banco de dados (o mesmo projeto Firebase do Hub).
 
-- **Quem pede:** informa produto, SKU, etiqueta (Amazon, Mercado Livre, Shopee e Magalu SP/MG, TikTok, Site InPower) e observação; acompanha o andamento dos próprios pedidos e pode atualizar a observação enquanto estiverem pendentes. Cada etiqueta marcada vira um pedido.
-- **Quem anuncia:** vê todos os pedidos em um checklist em tempo real, marca como concluído ou devolve para pendente e acrescenta uma observação.
+- **Quem pede:** informa produto, SKU, etiqueta (Amazon, Mercado Livre, Shopee e Magalu SP/MG, TikTok, Site InPower) e observação; acompanha o andamento dos próprios pedidos. Cada etiqueta marcada vira um pedido.
+- **Quem anuncia:** vê todos os pedidos em um checklist em tempo real, marca como concluído ou devolve para pendente.
+- **Conversa:** clicar em um pedido abre um chat entre quem pediu e a equipe; a lista mostra a última mensagem e avisa quando há uma nova.
 - **Equipe:** o administrador define quem anuncia em *Gerenciar equipe*, pelo e-mail Google da pessoa.
 - **Configuração obrigatória:** publicar `firestore-pedidos-anuncios.rules` (regras completas do Hub) no Firebase Console, em Firestore Database > Regras. Sem isso, o banco recusa os pedidos.
 
