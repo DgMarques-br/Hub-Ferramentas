@@ -1,0 +1,81 @@
+// Regras COMPLETAS do Firestore do Hub (sugestões, mural de avisos e pedidos de anúncios).
+// COMO USAR: Firebase Console > Firestore Database > Regras. Substitua tudo por este arquivo e publique.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Regras para a Caixa de Sugestões
+    match /sugestoes/{sugId} {
+      allow read: if true;
+
+      allow create: if request.auth != null
+                    && request.resource.data.autorId == request.auth.uid;
+
+      allow update: if request.auth != null && (
+        (request.resource.data.autorId == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['texto', 'editadoEm']))
+        || request.auth.token.email == "diogo.moreira2777@gmail.com"
+      );
+
+      allow delete: if request.auth != null && (resource.data.autorId == request.auth.uid || request.auth.token.email == "diogo.moreira2777@gmail.com");
+    }
+
+    // Regras para o Mural de Avisos
+    match /mural_avisos/{avisoId} {
+      // Qualquer pessoa (mesmo deslogada) pode ler os avisos do mural
+      allow read: if true;
+
+      // Apenas o Administrador pode criar, atualizar ou apagar avisos
+      allow create, update, delete: if request.auth != null && request.auth.token.email == "diogo.moreira2777@gmail.com";
+    }
+
+    // Regras para os Pedidos de Anúncios (pedidos-anuncios.html)
+    function paLogado() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function paAdmin() {
+      return paLogado() && request.auth.token.email == 'diogo.moreira2777@gmail.com';
+    }
+    function paEquipe() {
+      return paAdmin() || (paLogado()
+        && exists(/databases/$(database)/documents/equipe_anuncios/$(request.auth.token.email.lower())));
+    }
+
+    match /pedidos_anuncios/{id} {
+      // Quem pede vê só os próprios pedidos; a equipe vê todos.
+      allow read: if (paLogado() && resource.data.autorId == request.auth.uid) || paEquipe();
+
+      allow create: if paLogado()
+        && request.resource.data.keys().hasOnly(['produto', 'sku', 'etiqueta', 'observacao', 'status',
+             'criadoEm', 'autorId', 'autorEmail', 'autorNome'])
+        && request.resource.data.produto is string
+        && request.resource.data.produto.size() >= 3 && request.resource.data.produto.size() <= 200
+        && request.resource.data.sku is string && request.resource.data.sku.size() <= 40
+        && request.resource.data.observacao is string && request.resource.data.observacao.size() <= 1000
+        && request.resource.data.etiqueta in ['amazon-sp', 'amazon-mg', 'tiktok', 'ml-sp', 'ml-mg',
+             'shopee-sp', 'shopee-mg', 'site', 'magalu-sp', 'magalu-mg']
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.autorId == request.auth.uid
+        && request.resource.data.autorEmail == request.auth.token.email
+        && request.resource.data.autorNome is string && request.resource.data.autorNome.size() <= 200;
+
+      // A equipe altera apenas o andamento e a própria observação, nunca o pedido original.
+      allow update: if paEquipe()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'concluidoEm',
+             'concluidoPor', 'observacaoEquipe', 'observacaoEquipePor', 'observacaoEquipeEm'])
+        && request.resource.data.status in ['pendente', 'concluido']
+        && request.resource.data.get('observacaoEquipe', '') is string
+        && request.resource.data.get('observacaoEquipe', '').size() <= 1000;
+
+      // Quem pediu pode cancelar enquanto estiver pendente.
+      allow delete: if paAdmin()
+        || (paLogado() && resource.data.autorId == request.auth.uid && resource.data.status == 'pendente');
+    }
+
+    // Um documento por pessoa que faz anúncios; o ID é o e-mail em minúsculas.
+    match /equipe_anuncios/{email} {
+      allow get: if paAdmin() || (paLogado() && request.auth.token.email.lower() == email);
+      allow list, write: if paAdmin();
+    }
+  }
+}

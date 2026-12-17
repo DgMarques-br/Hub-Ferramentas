@@ -79,6 +79,16 @@ Lê a planilha de compras do fornecedor e mostra uma ficha de cadastro por produ
 
 ---
 
+### 4.3. 📣 Pedidos de Anúncios (`pedidos-anuncios.html`)
+Solicitação de anúncios com login Google e banco de dados (o mesmo projeto Firebase do Hub).
+
+- **Quem pede:** informa produto, SKU, etiqueta (Amazon, Mercado Livre, Shopee e Magalu SP/MG, TikTok, Site InPower) e observação; acompanha o andamento dos próprios pedidos. Cada etiqueta marcada vira um pedido.
+- **Quem anuncia:** vê todos os pedidos em um checklist em tempo real, marca como concluído ou devolve para pendente e acrescenta uma observação.
+- **Equipe:** o administrador define quem anuncia em *Gerenciar equipe*, pelo e-mail Google da pessoa.
+- **Configuração obrigatória:** publicar `firestore-pedidos-anuncios.rules` (regras completas do Hub) no Firebase Console, em Firestore Database > Regras. Sem isso, o banco recusa os pedidos.
+
+---
+
 ### 5. 🔗 Validador / Buscador de Links (`buscador-links.html`)
 Ferramenta para validação, organização e gerenciamento rápido de URLs e links úteis da operação.
 
@@ -111,6 +121,8 @@ Hub-Ferramentas/
 ├── consulta-anatel.html     # Consulta de produtos homologados Anatel
 ├── leitor-planilha-compras.html # Leitor da planilha de compras para cadastro
 ├── Produtos_Homologados_Anatel.csv # Planilha oficial da Anatel (lida automaticamente)
+├── pedidos-anuncios.html    # Pedidos de anúncios e checklist da equipe
+├── firestore-pedidos-anuncios.rules # Regras completas do banco (sugestões, mural e pedidos)
 ├── buscador-links.html      # Validador e gerenciador de links
 ├── dashboard-metricas.html  # Dashboard de métricas e KPIs operacionais
 └── README.md                # Documentação do repositório
