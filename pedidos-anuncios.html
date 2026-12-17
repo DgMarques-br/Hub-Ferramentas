@@ -23,8 +23,10 @@
     --mono:ui-monospace,SFMono-Regular,"SF Mono",Consolas,"Liberation Mono",Menlo,monospace;
     --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     --serif:Georgia,"Iowan Old Style","Palatino Linotype","Book Antiqua",serif;
-    --r-sm:8px;--r-lg:18px;
+    --r-sm:8px;--r-lg:20px;
     --shadow-1:0 1px 2px rgba(23,33,29,.05),0 2px 6px -2px rgba(23,33,29,.06);
+    --shadow-2:0 2px 4px rgba(23,33,29,.04),0 18px 36px -18px rgba(23,33,29,.18);
+    --glow1:rgba(37,99,235,.09);--glow2:rgba(31,111,92,.08);
     --acc:var(--blue);--acc-wash:var(--blue-wash);
     --tr:background-color .18s ease,border-color .18s ease,color .18s ease;
     color-scheme:light;
@@ -33,13 +35,15 @@
     --bg:#0A0F0D;--paper:#101614;--ink:#E8EEEC;--ink-soft:#92A49C;--line:#26322D;--line-soft:#18201C;
     --teal:#49C4A1;--teal-wash:#142E26;--amber:#EAA64B;--amber-wash:#332611;
     --blue:#60A5FA;--blue-wash:#172554;--red:#FA7970;--red-wash:#3C1E1A;
-    --shadow-1:0 1px 2px rgba(0,0,0,.4);
+    --shadow-1:0 1px 2px rgba(0,0,0,.4);--shadow-2:0 18px 36px -18px rgba(0,0,0,.8);
+    --glow1:rgba(96,165,250,.10);--glow2:rgba(73,196,161,.07);
     color-scheme:dark;
   }
   *{ box-sizing:border-box; }
   [hidden]{ display:none !important; }
   html,body{ margin:0; padding:0; background:var(--bg); color:var(--ink); font-family:var(--sans); min-height:100vh; -webkit-font-smoothing:antialiased; }
   body{ display:flex; flex-direction:column; }
+  body::before{ content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(900px 520px at 12% -8%,var(--glow1),transparent 70%),radial-gradient(1000px 560px at 92% 0%,var(--glow2),transparent 70%); }
   button,input,select,textarea{ font-family:inherit; color:inherit; }
   button,a,label{ touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
   :focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
@@ -47,14 +51,14 @@
   @media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } }
 
   header.top{ background:var(--paper); border-bottom:1px solid var(--line); }
-  .top-inner{ max-width:1240px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; justify-content:space-between; gap:12px 16px; flex-wrap:wrap; }
+  .top-inner{ max-width:1760px; margin:0 auto; padding:14px 32px; display:flex; align-items:center; justify-content:space-between; gap:12px 16px; flex-wrap:wrap; }
   .header-left,.header-right{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; min-width:0; }
   .nav-back{ font-size:12.5px; font-weight:700; color:var(--ink-soft); text-decoration:none; padding:6px 10px; border-radius:var(--r-sm); border:1px solid var(--line); background:var(--bg); transition:var(--tr); }
   .nav-back:hover{ color:var(--acc); border-color:var(--acc); }
   .title-block{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; min-width:0; }
   .brand-eyebrow{ font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--acc); font-weight:800; background:var(--acc-wash); padding:3px 8px; border-radius:6px; }
   h1{ font-family:var(--serif); font-size:22px; line-height:1.1; margin:0; letter-spacing:-.02em; font-weight:800; }
-  h2{ font-family:var(--serif); font-size:18px; margin:0; font-weight:800; }
+  h2{ font-family:var(--serif); font-size:22px; margin:0; font-weight:800; }
   .user-name{ font-size:13px; font-weight:700; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
   .btn{ border:1px solid var(--line); background:var(--paper); padding:7px 13px; border-radius:10px; font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap; transition:var(--tr); }
@@ -66,78 +70,117 @@
   .btn-link:hover{ text-decoration:underline; }
   .btn-link.danger{ color:var(--red); }
 
-  main{ flex:1 0 auto; width:100%; max-width:1240px; margin:0 auto; padding:20px 24px 48px; }
-  .porta{ max-width:460px; margin:8vh auto 0; text-align:center; padding:36px 28px; background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow-1); }
-  .porta p{ color:var(--ink-soft); font-size:14px; line-height:1.5; margin:10px 0 20px; }
-  .layout{ display:grid; grid-template-columns:380px minmax(0,1fr); gap:20px; align-items:start; }
-  .card{ background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg); padding:20px; box-shadow:var(--shadow-1); }
+  main{ flex:1 0 auto; width:100%; max-width:1760px; margin:0 auto; padding:32px 32px 64px; }
+  .porta{ max-width:460px; margin:10vh auto 0; text-align:center; padding:44px 32px; background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow-2); }
+  .porta h2{ font-size:24px; }
+  .porta p{ color:var(--ink-soft); font-size:15px; line-height:1.55; margin:10px 0 24px; }
 
-  .campo{ margin-top:16px; }
-  .campo > label, fieldset legend{ display:block; font-size:12.5px; font-weight:700; margin-bottom:6px; padding:0; }
+  .layout{ display:grid; grid-template-columns:400px minmax(0,1fr); gap:36px; align-items:start; }
+
+  /* ---------- Formulário ---------- */
+  .form-card{ background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg); padding:26px; box-shadow:var(--shadow-2); }
+  @media (min-width:1001px) and (min-height:860px){ .form-card{ position:sticky; top:24px; } }
+  .campo{ margin-top:20px; }
+  .campo > label, fieldset legend{ display:block; font-size:13px; font-weight:700; margin-bottom:8px; padding:0; }
   .opc{ color:var(--ink-soft); font-weight:500; }
-  .entrada{ width:100%; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14px; }
-  textarea.entrada{ resize:vertical; min-height:84px; line-height:1.45; display:block; }
-  fieldset{ border:none; padding:0; margin:16px 0 0; min-width:0; }
-  .etiquetas{ display:flex; flex-wrap:wrap; gap:8px; }
+  .entrada{ width:100%; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-size:14.5px; transition:var(--tr); }
+  .entrada:hover{ border-color:color-mix(in srgb,var(--ink-soft) 50%,var(--line)); }
+  .entrada:focus{ outline:none; border-color:var(--acc); box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent); }
+  .entrada::placeholder{ color:var(--ink-soft); opacity:.8; }
+  textarea.entrada{ resize:vertical; min-height:92px; line-height:1.5; display:block; }
+  fieldset{ border:none; padding:0; margin:20px 0 0; min-width:0; }
+
+  .canais{ border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .canal{ display:flex; align-items:center; gap:12px; padding:9px 10px 9px 12px; }
+  .canal + .canal{ border-top:1px solid var(--line); }
+  .canal-nome{ flex:1; min-width:0; font-size:14px; font-weight:600; }
+  .canal-ops{ display:grid; grid-template-columns:1fr 1fr; gap:6px; width:112px; }
   .et-op{ position:relative; }
+  .et-op:only-child{ grid-column:1/-1; }
   .et-op input{ position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer; }
-  .et-op span{ display:block; border:1px solid var(--line); background:var(--bg); border-radius:99px; padding:7px 12px; font-size:12.5px; font-weight:700; transition:var(--tr); }
-  .et-op:hover span{ border-color:var(--acc); }
+  .et-op span{ display:block; text-align:center; border:1px solid var(--line); background:var(--bg); border-radius:9px; padding:8px 0; font-size:12.5px; font-weight:700; color:var(--ink-soft); transition:var(--tr); }
+  .et-op:hover span{ border-color:var(--acc); color:var(--ink); }
   .et-op input:checked + span{ background:var(--acc); border-color:var(--acc); color:var(--paper); }
   .et-op input:focus-visible + span{ outline:2px solid var(--acc); outline-offset:2px; }
-  .dica{ font-size:12px; color:var(--ink-soft); margin:8px 0 0; line-height:1.45; }
-  .form-fim{ margin-top:18px; }
-  .form-fim .btn-acao{ width:100%; }
 
-  .aviso{ background:var(--red-wash); color:var(--red); border-radius:10px; padding:10px 14px; font-size:13px; font-weight:600; margin-bottom:16px; line-height:1.45; }
+  /* Marca de cada canal: cor própria, igual nos dois temas */
+  .marca{ flex:0 0 auto; display:grid; place-items:center; width:32px; height:32px; border-radius:10px; font-size:12px; font-weight:800; letter-spacing:-.02em; }
+  .m-amazon{ background:#FF9900; color:#1B1206; } .m-ml{ background:#FFE600; color:#1F2A5A; }
+  .m-shopee{ background:#D63D1C; color:#fff; } .m-magalu{ background:#0071DC; color:#fff; }
+  .m-tiktok{ background:#101010; color:#fff; box-shadow:inset 0 0 0 1px rgba(255,255,255,.22); } .m-site{ background:#1F6F5C; color:#fff; }
 
-  .lista-topo{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-  .resumo{ font-size:13px; color:var(--ink-soft); margin:4px 0 0; font-variant-numeric:tabular-nums; }
-  .seg{ display:inline-flex; background:var(--line-soft); border-radius:10px; padding:3px; gap:2px; }
-  .seg button{ border:none; background:none; border-radius:8px; padding:7px 12px; font-size:12.5px; font-weight:700; color:var(--ink-soft); cursor:pointer; }
-  .seg button[aria-pressed="true"]{ background:var(--paper); color:var(--ink); box-shadow:var(--shadow-1); }
-  .filtros{ display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 4px; }
-  .filtros .entrada{ width:auto; padding:8px 10px; font-size:13px; }
-  .filtros input.entrada{ flex:1 1 180px; }
+  .dica{ font-size:12.5px; color:var(--ink-soft); margin:10px 0 0; line-height:1.5; }
+  .form-fim{ margin-top:22px; }
+  .form-fim .btn-acao{ width:100%; padding:14px 18px; font-size:14.5px; border-radius:12px; }
 
-  .pedidos{ list-style:none; margin:0; padding:0; }
-  .pedido{ display:flex; gap:14px; padding:16px 0; border-top:1px solid var(--line); }
-  .pedido:first-child{ border-top:none; }
-  .check{ width:22px; height:22px; margin:0; accent-color:var(--teal); cursor:pointer; flex:0 0 auto; }
-  .p-corpo{ flex:1; min-width:0; }
-  .p-linha{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .p-produto{ font-size:15px; font-weight:700; overflow-wrap:anywhere; margin:0 0 6px; line-height:1.35; }
-  .feito .p-produto{ color:var(--ink-soft); text-decoration:line-through; }
-  .selo{ font-size:11.5px; font-weight:800; border-radius:99px; padding:3px 10px; white-space:nowrap; }
-  .selo.et{ background:var(--acc-wash); color:var(--acc); }
+  .aviso{ background:var(--red-wash); color:var(--red); border-radius:12px; padding:12px 16px; font-size:13.5px; font-weight:600; margin-bottom:20px; line-height:1.45; }
+
+  /* ---------- Lista ---------- */
+  .lista-topo{ display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding-top:6px; }
+  .lista-topo h2{ font-size:30px; letter-spacing:-.02em; line-height:1.1; }
+  .progresso{ display:flex; align-items:center; gap:12px; margin-top:10px; }
+  .trilho{ width:180px; height:6px; border-radius:99px; background:var(--line); overflow:hidden; }
+  .trilho i{ display:block; height:100%; width:0; background:var(--teal); border-radius:99px; transition:width .4s ease; }
+  .resumo{ font-size:13.5px; color:var(--ink-soft); margin:0; font-variant-numeric:tabular-nums; }
+  .seg{ display:inline-flex; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:4px; gap:2px; }
+  .seg button{ border:none; background:none; border-radius:9px; padding:8px 14px; font-size:13px; font-weight:700; color:var(--ink-soft); cursor:pointer; white-space:nowrap; transition:var(--tr); }
+  .seg button:hover{ color:var(--ink); }
+  .seg button[aria-pressed="true"]{ background:var(--acc-wash); color:var(--acc); }
+  .seg .n{ margin-left:6px; font-variant-numeric:tabular-nums; opacity:.8; }
+  .filtros{ display:flex; gap:12px; flex-wrap:wrap; margin:22px 0 20px; }
+  .filtros .entrada{ width:auto; padding:10px 14px; font-size:13.5px; background:var(--paper); }
+  .filtros input.entrada{ flex:1 1 220px; }
+
+  .pedidos{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr)); gap:18px; }
+  .pedido{ display:flex; flex-direction:column; background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg); padding:20px; box-shadow:var(--shadow-1); transition:var(--tr); min-width:0; }
+  .pedido:hover{ border-color:color-mix(in srgb,var(--ink-soft) 45%,var(--line)); }
+  .feito{ background:transparent; box-shadow:none; }
+  .p-canal{ display:flex; align-items:center; gap:10px; }
+  .p-canal b{ flex:1; min-width:0; font-size:13.5px; font-weight:700; }
+  .feito .marca{ opacity:.55; }
+  .selo{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; border-radius:99px; padding:4px 10px; white-space:nowrap; }
+  .selo::before{ content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
   .selo.pendente{ background:var(--amber-wash); color:var(--amber); }
   .selo.concluido{ background:var(--teal-wash); color:var(--teal); }
-  .sku{ font-family:var(--mono); font-size:12px; color:var(--ink-soft); overflow-wrap:anywhere; }
-  .p-meta{ font-size:12px; color:var(--ink-soft); margin:8px 0 0; overflow-wrap:anywhere; }
-  .obs{ margin-top:10px; background:var(--bg); border-radius:10px; padding:10px 12px; font-size:13.5px; line-height:1.5; }
-  .obs.equipe{ background:var(--teal-wash); }
-  .obs b{ display:block; font-size:12px; margin-bottom:2px; }
+  .p-produto{ font-size:18px; font-weight:700; letter-spacing:-.01em; overflow-wrap:anywhere; margin:18px 0 0; line-height:1.35; }
+  .feito .p-produto{ color:var(--ink-soft); }
+  .sku{ font-family:var(--mono); font-size:12.5px; color:var(--ink-soft); overflow-wrap:anywhere; margin:4px 0 0; }
+  .obs{ margin-top:14px; font-size:14px; line-height:1.55; }
+  .obs b{ display:block; font-size:12px; font-weight:700; color:var(--ink-soft); margin-bottom:2px; }
   .obs div{ white-space:pre-wrap; overflow-wrap:anywhere; }
-  .p-acoes{ display:flex; gap:16px; margin-top:8px; flex-wrap:wrap; }
-  .editor{ margin-top:10px; }
-  .editor .p-linha{ margin-top:8px; gap:14px; }
-  .vazio{ text-align:center; color:var(--ink-soft); font-size:14px; padding:44px 16px; }
+  .obs.equipe{ background:var(--teal-wash); border-radius:4px 14px 14px 14px; padding:11px 14px; }
+  .obs.equipe b{ color:var(--teal); }
+  .p-meta{ font-size:12.5px; color:var(--ink-soft); margin:0; padding-top:18px; margin-top:auto; line-height:1.55; overflow-wrap:anywhere; }
+  .p-acoes{ display:flex; align-items:center; gap:8px 18px; margin-top:14px; padding-top:14px; border-top:1px solid var(--line); flex-wrap:wrap; }
+  .p-acoes .danger{ margin-left:auto; color:var(--ink-soft); }
+  .p-acoes .danger:hover{ color:var(--red); }
+  .concluir{ display:inline-flex; align-items:center; gap:9px; font-size:13.5px; font-weight:700; cursor:pointer; padding:4px 0; }
+  .check{ appearance:none; width:24px; height:24px; margin:0; border:2px solid var(--ink-soft); border-radius:50%; cursor:pointer; flex:0 0 auto; display:grid; place-items:center; transition:var(--tr); }
+  .concluir:hover .check{ border-color:var(--teal); background:var(--teal-wash); }
+  .check:checked, .concluir:hover .check:checked{ background:var(--teal); border-color:var(--teal); }
+  .check:checked::after{ content:""; width:6px; height:11px; margin-top:-3px; border:solid var(--paper); border-width:0 2.5px 2.5px 0; transform:rotate(45deg); }
+  .editor{ margin-top:14px; }
+  .editor-acoes{ display:flex; align-items:center; gap:14px; margin-top:10px; }
+  .vazio{ grid-column:1/-1; text-align:center; color:var(--ink-soft); font-size:15px; line-height:1.5; padding:72px 20px; border:1.5px dashed var(--line); border-radius:var(--r-lg); }
 
-  dialog{ border:1px solid var(--line); border-radius:var(--r-lg); background:var(--paper); color:var(--ink); padding:22px; width:min(460px,calc(100vw - 32px)); }
-  dialog::backdrop{ background:rgba(10,15,13,.5); }
-  .equipe-form{ display:flex; gap:8px; margin:14px 0; }
-  .equipe-lista{ list-style:none; padding:0; margin:0 0 16px; max-height:260px; overflow:auto; }
-  .equipe-lista li{ display:flex; justify-content:space-between; gap:12px; align-items:center; border-top:1px solid var(--line); padding:8px 0; font-size:13.5px; overflow-wrap:anywhere; }
+  dialog{ border:1px solid var(--line); border-radius:var(--r-lg); background:var(--paper); color:var(--ink); padding:26px; width:min(480px,calc(100vw - 32px)); box-shadow:var(--shadow-2); }
+  dialog::backdrop{ background:rgba(10,15,13,.6); }
+  .equipe-form{ display:flex; gap:8px; margin:16px 0; }
+  .equipe-lista{ list-style:none; padding:0; margin:0 0 18px; max-height:260px; overflow:auto; }
+  .equipe-lista li{ display:flex; justify-content:space-between; gap:12px; align-items:center; border-top:1px solid var(--line); padding:10px 0; font-size:14px; overflow-wrap:anywhere; }
 
-  .toast{ position:fixed; left:50%; bottom:24px; transform:translate(-50%,20px); background:var(--ink); color:var(--bg); padding:11px 18px; border-radius:10px; font-size:13.5px; font-weight:700; opacity:0; pointer-events:none; transition:opacity .2s ease,transform .2s ease; max-width:calc(100vw - 32px); }
+  .toast{ position:fixed; left:50%; bottom:24px; transform:translate(-50%,20px); background:var(--ink); color:var(--bg); padding:12px 20px; border-radius:12px; font-size:14px; font-weight:700; opacity:0; pointer-events:none; transition:opacity .2s ease,transform .2s ease; max-width:calc(100vw - 32px); }
   .toast.on{ opacity:1; transform:translate(-50%,0); }
 
-  @media (max-width:900px){ .layout{ grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:1000px){ .layout{ grid-template-columns:minmax(0,1fr); gap:32px; } }
   @media (max-width:560px){
     .top-inner,main{ padding-left:16px; padding-right:16px; }
-    .card{ padding:16px; }
+    main{ padding-top:20px; }
+    .form-card,.pedido{ padding:18px; }
     .entrada, .filtros .entrada{ font-size:16px; }
-    .filtros select.entrada{ flex:1 1 130px; min-width:0; }
+    .lista-topo h2{ font-size:26px; }
+    .seg{ display:flex; width:100%; } .seg button{ flex:1; padding:9px 6px; }
+    .filtros select.entrada{ flex:1 1 100%; min-width:0; }
   }
 </style>
 </head>
@@ -168,7 +211,7 @@
   <div id="app" hidden>
     <div class="aviso" id="aviso" role="alert" hidden></div>
     <div class="layout">
-      <form class="card" id="formPedido" autocomplete="off">
+      <form class="form-card" id="formPedido" autocomplete="off">
         <h2>Novo pedido</h2>
         <div class="campo">
           <label for="fProduto">Produto</label>
@@ -180,8 +223,8 @@
         </div>
         <fieldset>
           <legend>Onde anunciar</legend>
-          <div class="etiquetas" id="etiquetas"></div>
-          <p class="dica">Se marcar mais de uma etiqueta, cada uma vira um pedido separado.</p>
+          <div class="canais" id="etiquetas"></div>
+          <p class="dica">Cada opção marcada vira um pedido separado.</p>
         </fieldset>
         <div class="campo">
           <label for="fObs">Observação <span class="opc">(opcional)</span></label>
@@ -190,9 +233,9 @@
         <div class="form-fim"><button class="btn btn-acao" id="btnEnviar" type="submit">Enviar pedido</button></div>
       </form>
 
-      <section class="card" aria-labelledby="listaTitulo">
+      <section aria-labelledby="listaTitulo">
         <div class="lista-topo">
-          <div><h2 id="listaTitulo">Meus pedidos</h2><p class="resumo" id="resumo" aria-live="polite"></p></div>
+          <div><h2 id="listaTitulo">Meus pedidos</h2><div class="progresso" id="progresso" hidden><div class="trilho" aria-hidden="true"><i id="barra"></i></div><p class="resumo" id="resumo" aria-live="polite"></p></div></div>
           <div class="seg" id="segVisao" role="group" aria-label="Pedidos exibidos" hidden>
             <button type="button" data-visao="equipe">Checklist da equipe</button>
             <button type="button" data-visao="meus">Meus pedidos</button>
@@ -200,9 +243,11 @@
         </div>
         <div class="filtros">
           <input class="entrada" id="busca" type="search" placeholder="Buscar produto, SKU ou pessoa" aria-label="Buscar pedidos">
-          <select class="entrada" id="filtroStatus" aria-label="Filtrar por situação">
-            <option value="todos">Todos</option><option value="pendente">Pendentes</option><option value="concluido">Concluídos</option>
-          </select>
+          <div class="seg" id="segStatus" role="group" aria-label="Filtrar por situação">
+            <button type="button" data-st="todos">Todos<span class="n"></span></button>
+            <button type="button" data-st="pendente">Pendentes<span class="n"></span></button>
+            <button type="button" data-st="concluido">Concluídos<span class="n"></span></button>
+          </div>
           <select class="entrada" id="filtroEtiqueta" aria-label="Filtrar por etiqueta"></select>
         </div>
         <ul class="pedidos" id="lista"></ul>
@@ -256,14 +301,17 @@ const COL_EQUIPE = "equipe_anuncios";
 const MAX_CONCLUIDOS = 200; // concluídos mais recentes carregados no checklist da equipe
 
 // Ao mudar esta lista, atualize também os ids em firestore-pedidos-anuncios.rules.
-const ETIQUETAS = [
-  { id: "amazon-sp", label: "Amazon SP" },        { id: "amazon-mg", label: "Amazon MG" },
-  { id: "ml-sp",     label: "Mercado Livre SP" }, { id: "ml-mg",     label: "Mercado Livre MG" },
-  { id: "shopee-sp", label: "Shopee SP" },        { id: "shopee-mg", label: "Shopee MG" },
-  { id: "magalu-sp", label: "Magalu SP" },        { id: "magalu-mg", label: "Magalu MG" },
-  { id: "tiktok",    label: "TikTok" },           { id: "site",      label: "Site InPower" }
+const CANAIS = [
+  { id: "amazon", nome: "Amazon",        sigla: "a",  ops: [["amazon-sp", "SP"], ["amazon-mg", "MG"]] },
+  { id: "ml",     nome: "Mercado Livre", sigla: "ML", ops: [["ml-sp", "SP"], ["ml-mg", "MG"]] },
+  { id: "shopee", nome: "Shopee",        sigla: "S",  ops: [["shopee-sp", "SP"], ["shopee-mg", "MG"]] },
+  { id: "magalu", nome: "Magalu",        sigla: "M",  ops: [["magalu-sp", "SP"], ["magalu-mg", "MG"]] },
+  { id: "tiktok", nome: "TikTok",        sigla: "TT", ops: [["tiktok", ""]] },
+  { id: "site",   nome: "Site InPower",  sigla: "IP", ops: [["site", ""]] }
 ];
+const ETIQUETAS = CANAIS.flatMap(canal => canal.ops.map(([id, uf]) => ({ id, canal, label: `${canal.nome} ${uf}`.trim() })));
 const nomeEtiqueta = id => ETIQUETAS.find(e => e.id === id)?.label || id;
+const htmlMarca = canal => canal ? `<span class="marca m-${canal.id}" aria-hidden="true">${canal.sigla}</span>` : "";
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -274,6 +322,7 @@ const ms = ts => ts?.toMillis ? ts.toMillis() : 0;
 let fb, db, auth, authMod;
 let user = null, isAdmin = false, isEquipe = false, visao = "meus";
 let fontes = {};          // resultado de cada consulta ativa: nome -> pedidos
+let filtroStatus = "todos";
 let editId = null, editDraft = "";
 let pararLista = [], pararPapel = null, pararEquipe = null;
 
@@ -292,7 +341,8 @@ function toast(msg){
 const nomeUsuario = () => (user.displayName || user.email.split("@")[0]).slice(0, 200);
 
 /* ---------- Formulário ---------- */
-$("etiquetas").innerHTML = ETIQUETAS.map(e => `<label class="et-op"><input type="checkbox" value="${e.id}"><span>${esc(e.label)}</span></label>`).join("");
+$("etiquetas").innerHTML = CANAIS.map(c => `<div class="canal">${htmlMarca(c)}<span class="canal-nome">${esc(c.nome)}</span><div class="canal-ops">${
+  c.ops.map(([id, uf]) => `<label class="et-op"><input type="checkbox" value="${id}" aria-label="${esc(nomeEtiqueta(id))}"><span>${uf || "Marcar"}</span></label>`).join("")}</div></div>`).join("");
 $("filtroEtiqueta").innerHTML = `<option value="todas">Todas as etiquetas</option>` + ETIQUETAS.map(e => `<option value="${e.id}">${esc(e.label)}</option>`).join("");
 const marcadas = () => [...$("etiquetas").querySelectorAll("input:checked")].map(i => i.value);
 function atualizarBotao(){ const n = marcadas().length; $("btnEnviar").textContent = n > 1 ? `Enviar ${n} pedidos` : "Enviar pedido"; }
@@ -328,25 +378,25 @@ function pedidosAtuais(){
 
 function htmlPedido(p){
   const equipe = visao === "equipe", feito = p.status === "concluido";
-  let obsEquipe = "", acoes = "";
+  let obsEquipe = "";
+  let acoes = equipe ? `<label class="concluir"><input class="check" type="checkbox" data-act="marcar" data-id="${p.id}" ${feito ? "checked" : ""} aria-label="Concluído: ${esc(p.produto)}, ${esc(nomeEtiqueta(p.etiqueta))}">${feito ? "Concluído" : "Concluir"}</label>` : "";
   if (equipe && editId === p.id) {
     obsEquipe = `<div class="editor"><textarea class="entrada" id="editObs" maxlength="1000" aria-label="Observação da equipe" placeholder="Ex.: aguardando fotos do produto">${esc(editDraft)}</textarea>
-      <div class="p-linha"><button class="btn" type="button" data-act="salvar" data-id="${p.id}">Salvar observação</button><button class="btn-link" type="button" data-act="fechar" data-id="${p.id}">Descartar</button></div></div>`;
+      <div class="editor-acoes"><button class="btn" type="button" data-act="salvar" data-id="${p.id}">Salvar observação</button><button class="btn-link" type="button" data-act="fechar" data-id="${p.id}">Descartar</button></div></div>`;
   } else {
     if (p.observacaoEquipe) obsEquipe = `<div class="obs equipe"><b>Observação da equipe${p.observacaoEquipePor ? ` · ${esc(p.observacaoEquipePor)}` : ""}</b><div>${esc(p.observacaoEquipe)}</div></div>`;
     if (equipe) acoes += `<button class="btn-link" type="button" data-act="editar" data-id="${p.id}">${p.observacaoEquipe ? "Editar" : "Adicionar"} observação</button>`;
   }
-  if (isAdmin || (p.autorId === user.uid && !feito)) acoes += `<button class="btn-link danger" type="button" data-act="excluir" data-id="${p.id}">Excluir pedido</button>`;
+  if (isAdmin || (p.autorId === user.uid && !feito)) acoes += `<button class="btn-link danger" type="button" data-act="excluir" data-id="${p.id}" aria-label="Excluir pedido: ${esc(p.produto)}, ${esc(nomeEtiqueta(p.etiqueta))}">Excluir</button>`;
   return `<li class="pedido ${feito ? "feito" : ""}">
-    ${equipe ? `<input class="check" type="checkbox" data-act="marcar" data-id="${p.id}" ${feito ? "checked" : ""} aria-label="Concluído: ${esc(p.produto)}, ${esc(nomeEtiqueta(p.etiqueta))}">` : ""}
-    <div class="p-corpo">
-      <p class="p-produto">${esc(p.produto)}</p>
-      <div class="p-linha"><span class="selo et">${esc(nomeEtiqueta(p.etiqueta))}</span><span class="selo ${feito ? "concluido" : "pendente"}">${feito ? "Concluído" : "Pendente"}</span>${p.sku ? `<span class="sku">${esc(p.sku)}</span>` : ""}</div>
-      ${p.observacao ? `<div class="obs"><b>Observação do pedido</b><div>${esc(p.observacao)}</div></div>` : ""}
-      ${obsEquipe}
-      <p class="p-meta">Pedido ${equipe ? `por ${esc(p.autorNome || p.autorEmail)} ` : ""}em ${fmtData(p.criadoEm)}${feito ? ` · Concluído${p.concluidoPor ? ` por ${esc(p.concluidoPor)}` : ""} em ${fmtData(p.concluidoEm)}` : ""}</p>
-      ${acoes ? `<div class="p-acoes">${acoes}</div>` : ""}
-    </div></li>`;
+    <div class="p-canal">${htmlMarca(ETIQUETAS.find(e => e.id === p.etiqueta)?.canal)}<b>${esc(nomeEtiqueta(p.etiqueta))}</b><span class="selo ${feito ? "concluido" : "pendente"}">${feito ? "Concluído" : "Pendente"}</span></div>
+    <h3 class="p-produto">${esc(p.produto)}</h3>
+    ${p.sku ? `<p class="sku">${esc(p.sku)}</p>` : ""}
+    ${p.observacao ? `<div class="obs"><b>Observação do pedido</b><div>${esc(p.observacao)}</div></div>` : ""}
+    ${obsEquipe}
+    <p class="p-meta">Pedido ${equipe ? `por ${esc(p.autorNome || p.autorEmail)} ` : ""}em ${fmtData(p.criadoEm)}${feito ? `<br>Concluído${p.concluidoPor ? ` por ${esc(p.concluidoPor)}` : ""} em ${fmtData(p.concluidoEm)}` : ""}</p>
+    ${acoes ? `<div class="p-acoes">${acoes}</div>` : ""}
+  </li>`;
 }
 
 function render(){
@@ -357,12 +407,20 @@ function render(){
   $("listaTitulo").textContent = equipe ? "Checklist da equipe" : "Meus pedidos";
 
   const carregado = Object.keys(fontes).length === (equipe ? 2 : 1);
-  if (!carregado) { $("resumo").textContent = ""; $("lista").innerHTML = `<li class="vazio">Carregando pedidos…</li>`; return; }
+  if (!carregado) { $("resumo").textContent = ""; $("barra").style.width = "0"; $("lista").innerHTML = `<li class="vazio">Carregando pedidos…</li>`; return; }
 
   const todos = pedidosAtuais(), pend = todos.filter(p => p.status !== "concluido").length, conc = todos.length - pend;
-  $("resumo").textContent = `${pend} pendente${pend === 1 ? "" : "s"} · ${equipe && conc >= MAX_CONCLUIDOS ? `últimos ${MAX_CONCLUIDOS} concluídos` : `${conc} concluído${conc === 1 ? "" : "s"}`}`;
+  $("resumo").textContent = !todos.length ? "" : equipe && conc >= MAX_CONCLUIDOS
+    ? `${pend} pendente${pend === 1 ? "" : "s"}, com os últimos ${MAX_CONCLUIDOS} concluídos` : `${conc} de ${todos.length} concluído${todos.length === 1 ? "" : "s"}`;
+  $("progresso").hidden = !todos.length;
+  $("barra").style.width = `${todos.length ? conc / todos.length * 100 : 0}%`;
+  const contagem = { todos: todos.length, pendente: pend, concluido: conc };
+  $("segStatus").querySelectorAll("button").forEach(b => {
+    b.setAttribute("aria-pressed", b.dataset.st === filtroStatus);
+    b.querySelector(".n").textContent = contagem[b.dataset.st];
+  });
 
-  const st = $("filtroStatus").value, et = $("filtroEtiqueta").value, q = norm($("busca").value.trim());
+  const st = filtroStatus, et = $("filtroEtiqueta").value, q = norm($("busca").value.trim());
   const lista = todos.filter(p => (st === "todos" || p.status === st) && (et === "todas" || p.etiqueta === et)
     && (!q || norm(`${p.produto} ${p.sku} ${p.autorNome} ${p.autorEmail}`).includes(q)));
   // Pendentes primeiro, do mais antigo ao mais novo (ordem de atendimento); depois os concluídos, do mais recente ao mais antigo.
@@ -381,7 +439,8 @@ function render(){
   else if (chave) $("lista").querySelector(chave)?.focus();
 }
 
-["busca", "filtroStatus", "filtroEtiqueta"].forEach(id => $(id).addEventListener("input", render));
+["busca", "filtroEtiqueta"].forEach(id => $(id).addEventListener("input", render));
+$("segStatus").addEventListener("click", e => { const b = e.target.closest("[data-st]"); if (b) { filtroStatus = b.dataset.st; render(); } });
 $("lista").addEventListener("input", e => { if (e.target.id === "editObs") editDraft = e.target.value; });
 $("lista").addEventListener("click", async e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
