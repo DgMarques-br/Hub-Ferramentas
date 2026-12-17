@@ -135,40 +135,47 @@
   .filtros .entrada{ width:auto; padding:10px 14px; font-size:13.5px; background:var(--paper); }
   .filtros input.entrada{ flex:1 1 220px; }
 
-  /* Encaixe dos cartões: posicionar() define coluna e linhas de cada um; 1 linha = 1px */
-  .pedidos{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr)); column-gap:20px; grid-auto-rows:1px; }
-  .pedido{ align-self:start; display:flex; flex-direction:column; background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg); padding:20px; box-shadow:var(--shadow-1); transition:var(--tr); min-width:0; }
-  .pedido:hover{ border-color:color-mix(in srgb,var(--ink-soft) 45%,var(--line)); }
-  .feito{ background:transparent; box-shadow:none; }
-  .p-canal{ display:flex; align-items:center; gap:10px; }
-  .p-canal b{ flex:1; min-width:0; font-size:13.5px; font-weight:700; }
+  /* Lista em linhas: ícone do canal | conteúdo | ações */
+  .pedidos{ list-style:none; margin:0; padding:0; background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow-1); overflow:hidden; }
+  .pedido{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:6px 18px; align-items:center; padding:24px 26px; transition:var(--tr); }
+  .pedido + .pedido{ border-top:1px solid var(--line); }
+  .pedido:hover{ background:var(--line-soft); }
+  .pedido > .marca{ width:46px; height:46px; border-radius:13px; font-size:16px; align-self:start; }
   .feito .marca{ opacity:.55; }
+  .p-corpo{ min-width:0; }
+  .p-canal{ display:flex; align-items:center; gap:6px 10px; flex-wrap:wrap; }
+  .p-canal b{ font-size:13.5px; font-weight:700; }
   .selo{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; border-radius:99px; padding:4px 10px; white-space:nowrap; }
   .selo::before{ content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
   .selo.pendente{ background:var(--amber-wash); color:var(--amber); }
   .selo.concluido{ background:var(--teal-wash); color:var(--teal); }
-  .p-produto{ font-size:18px; font-weight:700; letter-spacing:-.01em; overflow-wrap:anywhere; margin:18px 0 0; line-height:1.35; }
+  .p-titulo{ display:flex; align-items:baseline; gap:2px 12px; flex-wrap:wrap; margin-top:8px; }
+  .p-produto{ font-size:19px; font-weight:700; letter-spacing:-.01em; overflow-wrap:anywhere; margin:0; line-height:1.35; min-width:0; }
   .feito .p-produto{ color:var(--ink-soft); }
-  .sku{ font-family:var(--mono); font-size:12.5px; color:var(--ink-soft); overflow-wrap:anywhere; margin:4px 0 0; }
-  .obs{ margin-top:14px; font-size:14px; line-height:1.55; }
+  .sku{ font-family:var(--mono); font-size:13px; color:var(--ink-soft); overflow-wrap:anywhere; min-width:0; }
+  .obs{ margin-top:12px; font-size:14.5px; line-height:1.55; max-width:80ch; }
   .obs b{ display:block; font-size:12px; font-weight:700; color:var(--ink-soft); margin-bottom:2px; }
   .obs div{ white-space:pre-wrap; overflow-wrap:anywhere; }
-  .obs.equipe{ background:var(--teal-wash); border-radius:4px 14px 14px 14px; padding:11px 14px; }
+  .obs.equipe{ width:fit-content; max-width:min(100%,80ch); background:var(--teal-wash); border-radius:4px 14px 14px 14px; padding:11px 14px; }
   .obs.equipe b{ color:var(--teal); }
-  .p-meta{ font-size:12.5px; color:var(--ink-soft); margin:0; margin-top:16px; line-height:1.55; overflow-wrap:anywhere; }
-  .p-acoes{ display:flex; align-items:center; gap:8px 18px; margin-top:14px; padding-top:14px; border-top:1px solid var(--line); flex-wrap:wrap; }
-  .p-acoes .danger{ margin-left:auto; color:var(--ink-soft); }
+  .p-meta{ font-size:12.5px; color:var(--ink-soft); margin:12px 0 0; line-height:1.55; overflow-wrap:anywhere; }
+  .p-acoes{ display:flex; align-items:center; gap:10px 20px; }
+  /* Na equipe, colunas fixas: os botões ficam alinhados de uma linha para a outra */
+  .p-acoes.da-equipe{ display:grid; grid-template-columns:118px 142px auto; }
+  .p-acoes.da-equipe .btn-link{ grid-column:2; justify-self:start; }
+  .p-acoes.da-equipe .danger{ grid-column:3; }
+  .p-acoes .danger{ color:var(--ink-soft); }
   .p-acoes .danger:hover{ color:var(--red); }
-  .concluir{ display:inline-flex; align-items:center; gap:8px; border:1px solid var(--acc); background:var(--acc); color:var(--paper); border-radius:10px; padding:9px 16px; font-size:13.5px; font-weight:800; cursor:pointer; transition:var(--tr); }
+  .concluir{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid var(--acc); background:var(--acc); color:var(--paper); border-radius:10px; padding:9px 16px; font-size:13.5px; font-weight:800; cursor:pointer; transition:var(--tr); }
   .concluir::before{ content:""; width:14px; height:14px; background:currentColor; -webkit-mask:var(--marca-ok); mask:var(--marca-ok); }
   .concluir:hover{ background:color-mix(in srgb,var(--acc) 88%,var(--ink)); }
   .concluir:disabled{ opacity:.55; cursor:default; }
   .feito .concluir{ background:none; border-color:var(--line); color:var(--ink-soft); font-weight:700; }
   .feito .concluir::before{ content:none; }
   .feito .concluir:hover{ border-color:var(--ink-soft); color:var(--ink); }
-  .editor{ margin-top:14px; }
+  .editor{ margin-top:14px; max-width:720px; }
   .editor-acoes{ display:flex; align-items:center; gap:14px; margin-top:10px; }
-  .vazio{ grid-column:1/-1; grid-row:span 200; text-align:center; color:var(--ink-soft); font-size:15px; line-height:1.5; padding:72px 20px; border:1.5px dashed var(--line); border-radius:var(--r-lg); }
+  .vazio{ text-align:center; color:var(--ink-soft); font-size:15px; line-height:1.5; padding:72px 20px; }
 
   dialog{ border:1px solid var(--line); border-radius:var(--r-lg); background:var(--paper); color:var(--ink); padding:26px; width:min(480px,calc(100vw - 32px)); box-shadow:var(--shadow-2); }
   dialog::backdrop{ background:rgba(10,15,13,.6); }
@@ -181,11 +188,14 @@
 
   @media (max-width:1000px){ .layout{ grid-template-columns:minmax(0,1fr); gap:32px; } }
   @media (max-width:1300px){ .top-inner,main{ padding-left:24px; padding-right:24px; } .layout{ gap:28px; } }
+  @media (max-width:1250px){ .pedido{ align-items:start; } .p-acoes{ grid-column:2; margin-top:12px; } }
   @media (max-width:560px){
     .top-inner,main{ padding-left:16px; padding-right:16px; }
     .pagina-topo{ margin-bottom:24px; }
     main{ padding-top:20px; }
-    .form-card,.pedido{ padding:18px; }
+    .form-card{ padding:18px; }
+    .pedido{ padding:20px 16px; column-gap:12px; } .pedido > .marca{ width:36px; height:36px; border-radius:11px; font-size:13px; }
+    .p-acoes{ grid-column:1/-1; } .p-acoes.da-equipe{ display:flex; flex-wrap:wrap; } .p-acoes .danger{ margin-left:auto; }
     .entrada, .filtros .entrada{ font-size:16px; }
     .lista-topo h2{ font-size:26px; }
     .seg{ display:flex; width:100%; } .seg button{ flex:1; padding:9px 6px; }
@@ -407,31 +417,17 @@ function htmlPedido(p){
   if (podeObservar && !editando) acoes += `<button class="btn-link" type="button" data-act="editar" data-id="${p.id}" aria-label="${p[campoObs()] ? "Editar" : "Adicionar"} observação: ${alvo}">${p[campoObs()] ? "Editar" : "Adicionar"} observação</button>`;
   if (isAdmin || (autor && !feito)) acoes += `<button class="btn-link danger" type="button" data-act="excluir" data-id="${p.id}" aria-label="Excluir pedido: ${alvo}">Excluir</button>`;
   return `<li class="pedido ${feito ? "feito" : ""}">
-    <div class="p-canal">${htmlMarca(ETIQUETAS.find(e => e.id === p.etiqueta)?.canal)}<b>${esc(nomeEtiqueta(p.etiqueta))}</b><span class="selo ${feito ? "concluido" : "pendente"}">${feito ? "Concluído" : "Pendente"}</span></div>
-    <h3 class="p-produto">${esc(p.produto)}</h3>
-    ${p.sku ? `<p class="sku">${esc(p.sku)}</p>` : ""}
-    ${obsPedido}
-    ${obsEquipe}
-    <p class="p-meta">Pedido ${equipe ? `por ${esc(p.autorNome || p.autorEmail)} ` : ""}em ${fmtData(p.criadoEm)}${feito ? `<br>Concluído${p.concluidoPor ? ` por ${esc(p.concluidoPor)}` : ""} em ${fmtData(p.concluidoEm)}` : ""}</p>
-    ${acoes ? `<div class="p-acoes">${acoes}</div>` : ""}
+    ${htmlMarca(ETIQUETAS.find(e => e.id === p.etiqueta)?.canal) || "<span></span>"}
+    <div class="p-corpo">
+      <div class="p-canal"><b>${esc(nomeEtiqueta(p.etiqueta))}</b><span class="selo ${feito ? "concluido" : "pendente"}">${feito ? "Concluído" : "Pendente"}</span></div>
+      <div class="p-titulo"><h3 class="p-produto">${esc(p.produto)}</h3>${p.sku ? `<span class="sku">${esc(p.sku)}</span>` : ""}</div>
+      ${obsPedido}
+      ${obsEquipe}
+      <p class="p-meta">Pedido ${equipe ? `por ${esc(p.autorNome || p.autorEmail)} ` : ""}em ${fmtData(p.criadoEm)}${feito ? ` · Concluído${p.concluidoPor ? ` por ${esc(p.concluidoPor)}` : ""} em ${fmtData(p.concluidoEm)}` : ""}</p>
+    </div>
+    ${acoes ? `<div class="p-acoes ${equipe ? "da-equipe" : ""}">${acoes}</div>` : ""}
   </li>`;
 }
-
-// Encaixa cada cartão na coluna mais curta, sem mudar a ordem no HTML (leitura e tecla Tab).
-const ESPACO = 20;
-function posicionar(){
-  const cartoes = [...$("lista").querySelectorAll(".pedido")];
-  if (!cartoes.length) return;
-  const alturas = cartoes.map(c => Math.ceil(c.getBoundingClientRect().height));
-  const fim = getComputedStyle($("lista")).gridTemplateColumns.split(" ").map(() => 1);
-  cartoes.forEach((c, i) => {
-    const col = fim.indexOf(Math.min(...fim)), linhas = alturas[i] + ESPACO;
-    c.style.gridArea = `${fim[col]} / ${col + 1} / span ${linhas}`;
-    fim[col] += linhas;
-  });
-}
-const observador = new ResizeObserver(posicionar);
-observador.observe($("lista"));
 
 function render(){
   if (!user) return;
@@ -468,10 +464,6 @@ function render(){
 
   $("lista").innerHTML = lista.length ? lista.map(htmlPedido).join("")
     : `<li class="vazio">${todos.length ? "Nenhum pedido com estes filtros." : equipe ? "Nenhum pedido recebido ainda." : "Você ainda não fez nenhum pedido."}</li>`;
-
-  posicionar();
-  observador.disconnect(); observador.observe($("lista"));
-  $("lista").querySelectorAll(".pedido").forEach(c => observador.observe(c));
 
   if (sel) { const t = $("editObs"); if (t) { t.focus(); t.setSelectionRange(...sel); } }
   else if (chave) $("lista").querySelector(chave)?.focus();
