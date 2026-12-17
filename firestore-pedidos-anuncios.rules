@@ -49,7 +49,8 @@ service cloud.firestore {
              'criadoEm', 'autorId', 'autorEmail', 'autorNome'])
         && request.resource.data.produto is string
         && request.resource.data.produto.size() >= 3 && request.resource.data.produto.size() <= 200
-        && request.resource.data.sku is string && request.resource.data.sku.size() <= 40
+        && request.resource.data.sku is string
+        && request.resource.data.sku.size() >= 1 && request.resource.data.sku.size() <= 40
         && request.resource.data.observacao is string && request.resource.data.observacao.size() <= 1000
         && request.resource.data.etiqueta in ['amazon-sp', 'amazon-mg', 'tiktok', 'ml-sp', 'ml-mg',
              'shopee-sp', 'shopee-mg', 'site', 'magalu-sp', 'magalu-mg']
@@ -60,12 +61,17 @@ service cloud.firestore {
         && request.resource.data.autorNome is string && request.resource.data.autorNome.size() <= 200;
 
       // A equipe altera apenas o andamento e a própria observação, nunca o pedido original.
-      allow update: if paEquipe()
+      // Quem pediu altera apenas a observação do pedido, enquanto ele estiver pendente.
+      allow update: if (paEquipe()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'concluidoEm',
              'concluidoPor', 'observacaoEquipe', 'observacaoEquipePor', 'observacaoEquipeEm'])
         && request.resource.data.status in ['pendente', 'concluido']
         && request.resource.data.get('observacaoEquipe', '') is string
-        && request.resource.data.get('observacaoEquipe', '').size() <= 1000;
+        && request.resource.data.get('observacaoEquipe', '').size() <= 1000)
+        || (paLogado() && resource.data.autorId == request.auth.uid && resource.data.status == 'pendente'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['observacao', 'observacaoEm'])
+        && request.resource.data.observacao is string && request.resource.data.observacao.size() <= 1000
+        && request.resource.data.observacaoEm == request.time);
 
       // Quem pediu pode cancelar enquanto estiver pendente.
       allow delete: if paAdmin()
