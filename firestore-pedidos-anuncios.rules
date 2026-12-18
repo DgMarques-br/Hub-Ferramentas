@@ -6,7 +6,8 @@ service cloud.firestore {
 
     // Regras para a Caixa de Sugestões
     match /sugestoes/{sugId} {
-      allow read: if true;
+      // Cada pessoa vê só as próprias sugestões; o administrador vê todas.
+      allow read: if (paLogado() && resource.data.autorId == request.auth.uid) || paAdmin();
 
       allow create: if request.auth != null
                     && request.resource.data.autorId == request.auth.uid;

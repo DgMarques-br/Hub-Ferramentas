@@ -290,6 +290,27 @@ h1{font-family:var(--serif);font-size:46px;line-height:1.05;margin:0 0 14px;lett
 .sug-chip:hover:not(:disabled){ border-color: var(--teal); color: var(--ink); transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 12px rgba(31,111,92,0.15); }
 .sug-chip.sel{ background: var(--teal); border-color: var(--teal); color: white; transform: scale(1.05) translateY(-2px); box-shadow: 0 6px 15px rgba(31,111,92,0.3);}
 
+/* Caixa de Sugestões */
+#sugAviso,#muralAviso{display:none;padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:13px;font-weight:700;background:var(--amber-wash);color:var(--amber)}
+#sugAviso.ok{background:var(--teal-wash);color:var(--teal)}
+.sug-group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.sug-group .sug-chip{padding:5px 12px;font-size:12.5px}
+.sug-chip:disabled{cursor:default;opacity:.6}
+.sug-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+.sug-hint{font-size:11.5px;color:var(--ink-soft);line-height:1.5}
+.sug-btn:disabled{opacity:.45;cursor:default}
+.sug-login{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;font-size:13px;font-weight:700}
+.sug-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sug-input{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px}
+.sug-input.busca{flex:1;min-width:180px}
+.sug-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.sug-tab{border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer}
+.sug-tab.sel{border-color:var(--amber);background:var(--amber-wash);color:var(--amber)}
+.sug-tab span{opacity:.7;margin-left:4px}
+.sug-status{font-size:11px;font-weight:800;color:var(--teal);margin-left:auto}
+.t-rose{background:var(--rose-wash);color:var(--rose)}
+.t-blue{background:var(--blue-wash);color:var(--blue)}
+
 .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 10px; margin-bottom: 12px; }
 .icon-opt { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); color: var(--ink-soft); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.4s var(--bounce); }
 .icon-opt svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2.2; fill: none; transition: transform 0.4s var(--bounce); }
@@ -602,30 +623,29 @@ html.reduced-motion .festivo-hint { display: block; }
 <div class="sug-overlay" id="sugOverlay" aria-hidden="true">
   <div class="sug-modal" role="dialog" aria-modal="true" aria-labelledby="sugTitulo">
     <div class="sug-head">
-      <div><h2 id="sugTitulo">Caixa de Sugestões</h2><p>Compartilhe melhorias e ideias com a equipe</p></div>
+      <div><h2 id="sugTitulo">Caixa de Sugestões</h2><p>Só você e o administrador veem as suas sugestões</p></div>
       <button class="sug-close" id="sugClose" type="button" aria-label="Fechar">✕</button>
     </div>
     <div class="sug-scroll">
       <div class="sug-aviso" id="sugAviso"></div>
       <div class="sug-form">
-        <span class="sug-label">1. Sobre qual ferramenta?</span>
-        <div id="sugChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;"></div>
-        <span class="sug-label">2. Sua sugestão</span>
-        <textarea class="sug-text" id="sugTexto" maxlength="500" placeholder="Faça login no topo da página para enviar sugestões..." disabled></textarea>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
-          <span class="sug-counter" id="sugCounter" style="font-size:11px; color:var(--ink-soft)">0 / 500</span>
+        <div class="sug-login" id="sugLogin"><span>🔒 Entre com sua conta para enviar e acompanhar suas sugestões.</span><button class="sug-btn" id="sugLoginBtn" type="button">Fazer login</button></div>
+        <span class="sug-label">1. Que tipo de sugestão?</span>
+        <div class="sug-group" id="sugTipos" role="group" aria-label="Tipo de sugestão"></div>
+        <span class="sug-label">2. Sobre o quê?</span>
+        <div class="sug-group" id="sugChips" role="group" aria-label="Ferramenta"></div>
+        <label class="sug-label" for="sugTexto">3. Descreva</label>
+        <textarea class="sug-text" id="sugTexto" maxlength="500" disabled></textarea>
+        <div class="sug-foot">
+          <span class="sug-hint"><span id="sugCounter">0 / 500</span> · <span id="sugDica" aria-live="polite"></span></span>
           <button class="sug-btn" id="sugEnviar" type="button" disabled>Enviar sugestão</button>
         </div>
       </div>
-      <div style="display:flex; gap:10px; margin-bottom:16px; align-items:center;">
-        <select id="sugFiltroTag" style="padding:6px; border-radius:8px; border:1px solid var(--line); font-size:12.5px;"></select>
-        <select id="sugFiltroStatus" style="padding:6px; border-radius:8px; border:1px solid var(--line); font-size:12.5px;">
-          <option value="todas">Todas</option>
-          <option value="abertas">Em aberto</option>
-          <option value="concluidas">Concluídas</option>
-        </select>
-        <span id="sugResumo" style="font-size:11px; color:var(--ink-soft); margin-left:auto;"></span>
+      <div class="sug-toolbar">
+        <input class="sug-input busca" id="sugBusca" type="search" placeholder="Buscar por texto ou autor..." aria-label="Buscar sugestões" autocomplete="off">
+        <select class="sug-input" id="sugFiltroTag" aria-label="Filtrar por ferramenta"></select>
       </div>
+      <div class="sug-tabs" id="sugFiltroStatus" role="group" aria-label="Filtrar por situação"></div>
       <ul class="sug-list" id="sugLista"></ul>
     </div>
   </div>
@@ -746,13 +766,25 @@ const COLECAO = "sugestoes";
 const COLECAO_MURAL = "mural_avisos";
 
 const TAGS = [
+  { id: "hub",       label: "Geral",                  c: "amber" },
   { id: "catalogo",  label: "Catálogo SAP",           c: "teal"  },
+  { id: "anatel",    label: "Homologados Anatel",     c: "blue"  },
   { id: "validador", label: "Validador de Links",     c: "plum"  },
+  { id: "compras",   label: "Planilha de Compras",    c: "teal"  },
   { id: "anuncios",  label: "Formatador de Anúncios", c: "amber" },
-  { id: "imagem",    label: "Formatador de Imagem",   c: "teal"  },
-  { id: "metricas",  label: "Métricas",               c: "amber" },
-  { id: "ia",        label: "IA",                     c: "plum"  }
+  { id: "pedidos",   label: "Pedidos de Anúncios",    c: "blue"  },
+  { id: "imagem",    label: "Formatador de Imagens",  c: "rose"  },
+  { id: "metricas",  label: "Dashboard de Métricas",  c: "amber" },
+  { id: "ia",        label: "Gerador IA",             c: "plum"  },
+  { id: "nova",      label: "Nova ferramenta",        c: "teal"  }
 ];
+const TIPOS = [
+  { id: "ideia",    label: "💡 Ideia",    c: "amber" },
+  { id: "melhoria", label: "✨ Melhoria", c: "teal"  },
+  { id: "problema", label: "🐞 Problema", c: "rose"  }
+];
+const RASCUNHO = "hubSugRascunho";
+const norm = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const tagInfo = (id) => TAGS.find(t => t.id === id) || { label: id, c: "teal" };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -760,6 +792,8 @@ const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;',
 let db = null, fb = null, authInstance = null, authProvider = null;
 let currentUser = null, itens = [], avisosMural = [], tagForm = null;
 let editId = null, editDraft = "", replyId = null, replyDraft = "", muralEditId = null;
+let pararSugestoes = null;
+let tipoForm = null, filtroStatus = "todas", enviando = false, avisoTimer;
 
 function setCount(el, n){
   const novo = String(n); const mudou = el.textContent !== novo;
@@ -767,56 +801,90 @@ function setCount(el, n){
   if (n && mudou) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
 }
 
-function aviso(msg){ const el = $("sugAviso"); el.textContent = msg || ""; el.style.display = msg ? "block" : "none"; }
+function aviso(msg, ok){
+  const el = $("sugAviso"); clearTimeout(avisoTimer);
+  el.textContent = msg || ""; el.classList.toggle("ok", !!ok); el.style.display = msg ? "block" : "none";
+  if (ok) avisoTimer = setTimeout(() => aviso(""), 5000);
+}
 function muralAviso(msg){ const el = $("muralAviso"); el.textContent = msg || ""; el.style.display = msg ? "block" : "none"; }
 
-function renderChips(){
-  $("sugChips").innerHTML = TAGS.map(t =>
-    `<button type="button" class="sug-chip ${tagForm === t.id ? 'sel' : ''}" data-tag="${t.id}" ${!currentUser ? 'disabled' : ''}>${esc(t.label)}</button>`
+function chipsHtml(lista, sel){
+  return lista.map(t =>
+    `<button type="button" class="sug-chip ${sel === t.id ? 'sel' : ''}" data-id="${t.id}" aria-pressed="${sel === t.id}" ${!currentUser ? 'disabled' : ''}>${esc(t.label)}</button>`
   ).join("");
 }
+function renderChips(){ $("sugTipos").innerHTML = chipsHtml(TIPOS, tipoForm); $("sugChips").innerHTML = chipsHtml(TAGS, tagForm); }
+$("sugTipos").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-id]"); if (!b || !currentUser) return;
+  tipoForm = b.dataset.id; renderChips(); validarForm();
+});
 $("sugChips").addEventListener("click", (e) => {
-  if(!currentUser) return;
-  const b = e.target.closest("[data-tag]");
-  if (!b) return; tagForm = b.dataset.tag; renderChips(); validarForm();
+  const b = e.target.closest("[data-id]"); if (!b || !currentUser) return;
+  tagForm = b.dataset.id; renderChips(); validarForm();
 });
 
 function validarForm(){
   const ta = $("sugTexto");
-  if(!currentUser) { ta.disabled = true; ta.placeholder = "🔒 Faça login no topo da página para enviar sugestões..."; $("sugEnviar").disabled = true; return; }
-  ta.disabled = false; ta.placeholder = "Descreva a melhoria, ideia ou problema...";
-  const n = ta.value.trim().length;
-  $("sugCounter").textContent = `${ta.value.length} / 500`; $("sugEnviar").disabled = !(db && tagForm && n >= 3);
+  $("sugLogin").style.display = currentUser ? "none" : "flex";
+  $("sugCounter").textContent = `${ta.value.length} / 500`;
+  ta.disabled = !currentUser;
+  ta.placeholder = currentUser ? "O que acontece hoje e como poderia ficar melhor?" : "Faça login para escrever sua sugestão...";
+  const falta = !currentUser ? "Login necessário" : !tipoForm ? "Escolha o tipo" : !tagForm ? "Escolha sobre o quê" : ta.value.trim().length < 3 ? "Escreva ao menos 3 caracteres" : "";
+  $("sugDica").textContent = falta || "Ctrl + Enter envia";
+  $("sugEnviar").disabled = !!falta || !db || enviando;
 }
-$("sugTexto").addEventListener("input", validarForm);
+// Cada conta tem o próprio rascunho, para não aparecer para outra pessoa no mesmo computador
+const chaveRascunho = () => `${RASCUNHO}_${currentUser.uid}`;
+$("sugTexto").addEventListener("input", () => { if (currentUser) localStorage.setItem(chaveRascunho(), $("sugTexto").value); validarForm(); });
+$("sugTexto").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("sugEnviar").click(); } });
+$("sugLoginBtn").addEventListener("click", () => $("btnLogin").click());
 
 $("sugEnviar").addEventListener("click", async () => {
-  if (!currentUser) return; const texto = $("sugTexto").value.trim();
-  if (!db || !tagForm || texto.length < 3) return;
-  $("sugEnviar").disabled = true;
+  if (!currentUser || enviando) return; const texto = $("sugTexto").value.trim();
+  if (!db || !tipoForm || !tagForm || texto.length < 3) return;
+  enviando = true; validarForm(); aviso("");
   try {
     const nomeExibicao = currentUser.displayName || currentUser.email.split('@')[0];
-    await fb.addDoc(fb.collection(db, COLECAO), { texto, tag: tagForm, concluida: false, criadoEm: fb.serverTimestamp(), autorId: currentUser.uid, autorEmail: currentUser.email, autorNome: nomeExibicao });
-    $("sugTexto").value = ""; tagForm = null; renderChips(); aviso("");
+    await fb.addDoc(fb.collection(db, COLECAO), { texto, tag: tagForm, tipo: tipoForm, concluida: false, criadoEm: fb.serverTimestamp(), autorId: currentUser.uid, autorEmail: currentUser.email, autorNome: nomeExibicao });
+    $("sugTexto").value = ""; localStorage.removeItem(chaveRascunho()); tagForm = null; tipoForm = null; renderChips(); aviso("Sugestão enviada. Obrigado! 🎉", true);
   } catch (err) { aviso("Não foi possível enviar: " + err.message); }
-  validarForm();
+  enviando = false; validarForm();
 });
 
 $("sugFiltroTag").innerHTML = `<option value="todas">Todas as ferramentas</option>` + TAGS.map(t => `<option value="${t.id}">${esc(t.label)}</option>`).join("");
-$("sugFiltroTag").addEventListener("change", renderLista); $("sugFiltroStatus").addEventListener("change", renderLista);
+$("sugFiltroTag").addEventListener("change", renderLista);
+$("sugBusca").addEventListener("input", renderLista);
+$("sugFiltroStatus").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-status]"); if (!b) return;
+  filtroStatus = b.dataset.status; renderLista();
+});
 
 function fmtData(ts){ try { return (ts && ts.toDate ? ts.toDate() : null)?.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }) || "agora"; } catch (e) { return ""; } }
 
 function renderLista(){
-  const ft = $("sugFiltroTag").value, fs = $("sugFiltroStatus").value;
-  const abertas = itens.filter(i => !i.concluida).length, concl = itens.length - abertas;
-  setCount($("sugCount"), abertas); $("sugResumo").textContent = `${abertas} em aberto · ${concl} concluída${concl === 1 ? '' : 's'}`;
-  const lista = itens.filter(i => (ft === "todas" || i.tag === ft) && (fs === "todas" || (fs === "abertas" ? !i.concluida : i.concluida)));
-  if (!lista.length) { $("sugLista").innerHTML = `<li class="sug-empty">${itens.length ? "Nenhuma sugestão neste filtro." : "Nenhuma sugestão ainda. Seja o primeiro! 💡"}</li>`; return; }
+  const ft = $("sugFiltroTag").value, q = norm($("sugBusca").value.trim());
+  const filtros = [
+    { id: "todas",      label: "Todas",      ok: () => true },
+    { id: "abertas",    label: "Em aberto",  ok: (i) => !i.concluida },
+    { id: "concluidas", label: "Concluídas", ok: (i) => !!i.concluida },
+    ...(currentUser?.email === ADMIN_EMAIL ? [{ id: "minhas", label: "Minhas", ok: (i) => i.autorId === currentUser.uid }] : [])
+  ];
+  const atual = filtros.find(f => f.id === filtroStatus) || filtros[0];
+  setCount($("sugCount"), itens.filter(i => !i.concluida).length);
+  const base = itens.filter(i => (ft === "todas" || i.tag === ft) && (!q || norm(`${i.texto} ${i.autorNome || ''} ${i.respostaAdmin || ''}`).includes(q)));
+  $("sugFiltroStatus").innerHTML = filtros.map(f => `<button type="button" class="sug-tab ${f === atual ? 'sel' : ''}" data-status="${f.id}" aria-pressed="${f === atual}">${f.label}<span>${base.filter(f.ok).length}</span></button>`).join("");
+  const lista = base.filter(atual.ok);
+  if (!lista.length) { $("sugLista").innerHTML = `<li class="sug-empty">${!currentUser ? "Faça login para ver as suas sugestões." : itens.length ? "Nenhuma sugestão neste filtro." : "Você ainda não tem sugestões. 💡"}</li>`; return; }
+
+  // Preserva o foco quando o Firestore atualiza a lista durante uma edição
+  const foco = document.activeElement, focoId = foco && (foco.id === "sugEditText" || foco.id === "sugReplyText") ? foco.id : null;
+  const cursor = focoId ? [foco.selectionStart, foco.selectionEnd] : null;
 
   const isAdmin = currentUser && currentUser.email === ADMIN_EMAIL;
   $("sugLista").innerHTML = lista.map(i => {
     const t = tagInfo(i.tag), isOwner = currentUser && i.autorId === currentUser.uid, canEditOrDelete = isOwner || isAdmin, nomeAutor = i.autorNome || (i.autorEmail ? i.autorEmail.split('@')[0] : 'Usuário Oculto');
+    const tipo = TIPOS.find(x => x.id === i.tipo);
+    const check = isAdmin ? `<input type="checkbox" class="sug-check" data-act="toggle" data-id="${i.id}" ${i.concluida ? 'checked' : ''} title="Marcar como concluída" aria-label="Marcar como concluída">` : '';
     const editando = editId === i.id, respondendo = replyId === i.id;
     let corpo = '', respostaHtml = (i.respostaAdmin && i.respostaAdmin.trim() !== "") ? `<div class="sug-admin-reply"><span class="sug-admin-reply-label">Resposta do Admin:</span><div class="sug-admin-reply-text">${esc(i.respostaAdmin)}</div></div>` : '';
 
@@ -830,8 +898,9 @@ function renderLista(){
       if (canEditOrDelete) botoes += `<button class="sug-link danger" data-act="excluir" data-id="${i.id}" type="button">Excluir</button>`;
       if(botoes) corpo += `<div class="sug-actions">${botoes}</div>`;
     }
-    return `<li class="sug ${i.concluida ? 'done' : ''}"><input type="checkbox" class="sug-check" data-act="toggle" data-id="${i.id}" ${i.concluida ? 'checked' : ''} ${!isAdmin ? 'disabled title="Apenas o administrador pode concluir"' : 'title="Marcar como concluída"'}><div class="sug-body"><div class="sug-meta"><span class="sug-tag t-${t.c}">${esc(t.label)}</span><span class="sug-date">Por <b>${esc(nomeAutor)}</b> · ${fmtData(i.criadoEm)}${i.editadoEm ? ' (editada)' : ''}</span></div>${corpo}</div></li>`;
+    return `<li class="sug ${i.concluida ? 'done' : ''}">${check}<div class="sug-body"><div class="sug-meta">${tipo ? `<span class="sug-tag t-${tipo.c}">${tipo.label}</span>` : ''}<span class="sug-tag t-${t.c}">${esc(t.label)}</span><span class="sug-date">Por <b>${esc(nomeAutor)}</b> · ${fmtData(i.criadoEm)}${i.editadoEm ? ' (editada)' : ''}</span>${i.concluida ? '<span class="sug-status">✓ Concluída</span>' : ''}</div>${corpo}</div></li>`;
   }).join("");
+  if (focoId && $(focoId)) { $(focoId).focus(); $(focoId).setSelectionRange(...cursor); }
 }
 
 $("sugLista").addEventListener("input", (e) => {
@@ -899,6 +968,22 @@ $("muralLista").addEventListener("click", async (e) => {
   } catch (err) { muralAviso("Erro ao executar ação: " + err.message); }
 });
 
+// Administrador recebe todas; as demais pessoas só consultam as próprias (as regras do Firestore exigem o filtro).
+// A ordenação é feita aqui para a consulta não precisar de índice composto.
+function ouvirSugestoes(){
+  if (pararSugestoes) pararSugestoes();
+  pararSugestoes = null; itens = []; editId = replyId = null; editDraft = replyDraft = ""; aviso("");
+  $("sugTexto").value = currentUser ? localStorage.getItem(chaveRascunho()) || "" : "";
+  if (!currentUser) return;
+  const col = fb.collection(db, COLECAO);
+  const consulta = currentUser.email === ADMIN_EMAIL ? col : fb.query(col, fb.where("autorId", "==", currentUser.uid));
+  const quando = (i) => i.criadoEm?.toMillis?.() || 0;
+  pararSugestoes = fb.onSnapshot(consulta, (snap) => {
+    itens = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })).sort((a, b) => quando(b) - quando(a));
+    aviso(""); renderLista();
+  }, (err) => aviso("Erro: " + err.message));
+}
+
 async function conectar(){
   try {
     const [appModule, storeModule, authModule] = await Promise.all([
@@ -910,7 +995,7 @@ async function conectar(){
     db = storeModule.getFirestore(app); authInstance = authModule.getAuth(app); authProvider = new authModule.GoogleAuthProvider();
 
     authModule.onAuthStateChanged(authInstance, (user) => {
-      currentUser = user;
+      currentUser = user; ouvirSugestoes();
       if (user) { $("btnLogin").style.display = "none"; $("userBadge").style.display = "flex"; $("userEmailTxt").textContent = user.displayName ? user.displayName.split(' ')[0] : user.email.split('@')[0]; }
       else { $("btnLogin").style.display = "inline-flex"; $("userBadge").style.display = "none"; $("userEmailTxt").textContent = ""; }
       renderChips(); validarForm(); renderLista(); renderMuralLista();
@@ -918,15 +1003,12 @@ async function conectar(){
     $("btnLogin").addEventListener("click", async () => { try { await authModule.signInWithPopup(authInstance, authProvider); } catch (err) { alert("Erro ao fazer login: " + err.message); }});
     $("btnLogout").addEventListener("click", () => { authModule.signOut(authInstance); });
     
-    storeModule.onSnapshot(storeModule.query(storeModule.collection(db, COLECAO), storeModule.orderBy("criadoEm", "desc")), (snap) => {
-      itens = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); aviso(""); renderLista();
-    }, (err) => aviso("Erro: " + err.message));
-    
     storeModule.onSnapshot(storeModule.query(storeModule.collection(db, COLECAO_MURAL), storeModule.orderBy("criadoEm", "desc")), (snap) => {
       avisosMural = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); muralAviso(""); renderMuralLista();
     }, (err) => muralAviso("Erro: " + err.message));
   } catch (err) {}
 }
+renderChips(); validarForm(); renderLista();
 conectar();
 </script>
 
