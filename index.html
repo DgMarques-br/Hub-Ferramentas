@@ -302,6 +302,21 @@ h1{font-family:var(--serif);font-size:46px;line-height:1.05;margin:0 0 14px;lett
 input:checked + .toggle-slider { background-color: var(--teal); }
 input:checked + .toggle-slider:before { transform: translateX(22px) scale(1.05); }
 
+/* Tema Festivo (Configurações) */
+.festivo-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.festivo-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; text-align: left; transition: all .4s var(--spring); }
+.festivo-opt:hover { transform: translateY(-3px); border-color: var(--amber); box-shadow: 0 8px 16px -8px rgba(0,0,0,.15); }
+.festivo-opt:active { transform: scale(.96); }
+.festivo-ico { font-size: 22px; line-height: 1; margin-bottom: 4px; transition: transform .5s var(--bounce); }
+.festivo-opt:hover .festivo-ico { transform: scale(1.25) rotate(-10deg); }
+.festivo-opt b { font-size: 13.5px; font-weight: 800; }
+.festivo-opt small { font-size: 11.5px; color: var(--ink-soft); line-height: 1.35; }
+.festivo-opt[aria-pressed="true"] { border-color: var(--amber); background: var(--amber-wash); box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--amber) 55%, transparent); }
+.festivo-opt[aria-pressed="true"] b { color: var(--amber); }
+.festivo-hint { font-size: 11.5px; color: var(--ink-soft); margin-top: 10px; display: none; }
+html.reduced-motion .festivo-hint { display: block; }
+@media (max-width:520px){ .festivo-opts { grid-template-columns: 1fr; } }
+
 /* Adaptação Mobile para Sidebar */
 @media (max-width:980px){
   .shell{flex-direction:column;}
@@ -314,6 +329,7 @@ input:checked + .toggle-slider:before { transform: translateX(22px) scale(1.05);
   h1{font-size:36px}.subtitle{font-size:14px}.hub-grid{grid-template-columns:1fr}.user-meta .user-role{display:none}.sort{margin-left:0}.filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;}.footer-right{margin-left:0}
 }
 </style>
+<script src="festivo.js"></script>
 </head>
 <body>
 <div class="shell">
@@ -526,6 +542,23 @@ input:checked + .toggle-slider:before { transform: translateX(22px) scale(1.05);
           </label>
         </div>
 
+        <div id="festivoWrap" style="margin-bottom:12px; padding-top: 16px; border-top: 1px solid var(--line);">
+          <div style="font-size: 14.5px; font-weight: 800; color: var(--ink);">Tema Festivo</div>
+          <div style="font-size: 12.5px; color: var(--ink-soft); margin: 4px 0 12px;">Decora todas as ferramentas do Hub com cores, animações e efeitos da época.</div>
+          <div class="festivo-opts" id="festivoOpts" role="group" aria-label="Tema festivo">
+            <button type="button" class="festivo-opt" data-modo="off" aria-pressed="false">
+              <span class="festivo-ico" aria-hidden="true">🎨</span><b>Padrão</b><small>Visual normal do Hub</small>
+            </button>
+            <button type="button" class="festivo-opt" data-modo="natal" aria-pressed="false">
+              <span class="festivo-ico" aria-hidden="true">🎄</span><b>Natal</b><small>Neve, luzes piscando e vermelho/verde</small>
+            </button>
+            <button type="button" class="festivo-opt" data-modo="carnaval" aria-pressed="false">
+              <span class="festivo-ico" aria-hidden="true">🎭</span><b>Carnaval</b><small>Confete, serpentinas e cores vibrantes</small>
+            </button>
+          </div>
+          <div class="festivo-hint">Com "Reduzir Animações" ativo, só as cores e as decorações fixas são aplicadas.</div>
+        </div>
+
         <span class="sug-label" style="margin-top: 28px;">Organização e Layout</span>
         
         <div style="display:flex; justify-content:space-between; align-items:center; padding-top: 4px;">
@@ -629,6 +662,22 @@ configReduceMotion.addEventListener('change', (e) => {
   if (reduced) document.documentElement.classList.add('reduced-motion');
   else document.documentElement.classList.remove('reduced-motion');
 });
+
+// Tema Festivo: aplicado em todas as páginas via festivo.js (chave 'hubFestivo')
+const festivoBtns = document.querySelectorAll('#festivoOpts .festivo-opt');
+function marcarFestivo(modo) {
+  festivoBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modo === modo)));
+}
+if (window.HubFestivo) {
+  marcarFestivo(window.HubFestivo.get());
+  festivoBtns.forEach(b => b.addEventListener('click', () => {
+    window.HubFestivo.set(b.dataset.modo);
+    marcarFestivo(b.dataset.modo);
+  }));
+  window.addEventListener('storage', e => { if (e.key === 'hubFestivo') marcarFestivo(window.HubFestivo.get()); });
+} else {
+  document.getElementById('festivoWrap').style.display = 'none';
+}
 
 function setupModal(overlayId, btnIds, closeIds) {
   const overlay = document.getElementById(overlayId);

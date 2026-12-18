@@ -49,6 +49,7 @@ Dentro da interface, o operador consegue executar as seguintes ações:
 * **Temas (`light` / `dark`):** Controlados pelo atributo `data-theme` no `<html>` e persistidos em `localStorage` na chave `'sapCatalogTheme'`.
 * **Script Anti-Flash:** Executado no `<head>` antes da renderização do `<body>` para ler `'sapCatalogTheme'` (com fallback para `prefers-color-scheme: dark`).
 * **Redução de Movimento:** Se `localStorage.getItem('hubReducedMotion') === 'true'`, adiciona a classe `.reduced-motion` no `<html>` para desativar animações e transições.
+* **Tema Festivo:** O `<head>` carrega o script compartilhado `festivo.js` (caminho relativo, local, sem rede). Ele lê `localStorage['hubFestivo']` (`'off'` | `'natal'` | `'carnaval'`, definido em Configurações no `index.html`), aplica o atributo `data-festivo` no `<html>` (que sobrescreve `--amber`, `--teal` e `--glow*`) e injeta decorações/partículas com `pointer-events: none`. Com redução de movimento, só aplica cores e decorações estáticas.
 
 ### 3.2. Variáveis CSS (`:root`)
 * **Superfícies e Tipografia:** `--bg`, `--paper`, `--ink`, `--ink-soft`, `--line`, `--line-soft`, `--radius: 12px`, `--sans`, `--serif`, `--mono`.

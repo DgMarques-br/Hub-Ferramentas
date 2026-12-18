@@ -82,7 +82,7 @@ Lê a planilha de compras do fornecedor e mostra uma ficha de cadastro por produ
 ### 4.3. 📣 Pedidos de Anúncios (`pedidos-anuncios.html`)
 Solicitação de anúncios com login Google e banco de dados (o mesmo projeto Firebase do Hub).
 
-- **Quem pede:** informa produto, SKU, etiqueta (Amazon, Mercado Livre, Shopee e Magalu SP/MG, TikTok, Site InPower) e observação; acompanha o andamento dos próprios pedidos. Cada etiqueta marcada vira um pedido.
+- **Quem pede:** informa produto, SKU, etiqueta (Amazon, Mercado Livre, Shopee e Magalu SP/MG, TikTok, Site InPower) e observação; acompanha o andamento dos próprios pedidos. Várias etiquetas no mesmo envio ficam em um só card, com botões para trocar de loja; cada loja tem situação e conversa próprias.
 - **Quem anuncia:** vê todos os pedidos em um checklist em tempo real, marca como concluído ou devolve para pendente.
 - **Conversa:** clicar em um pedido abre um chat entre quem pediu e a equipe; a lista mostra a última mensagem e avisa quando há uma nova.
 - **Equipe:** o administrador define quem anuncia em *Gerenciar equipe*, pelo e-mail Google da pessoa.

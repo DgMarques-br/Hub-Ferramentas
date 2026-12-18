@@ -149,6 +149,14 @@
   .selo::before{ content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
   .selo.pendente{ background:var(--amber-wash); color:var(--amber); }
   .selo.concluido{ background:var(--teal-wash); color:var(--teal); }
+  /* Troca de loja dentro do card */
+  .lojas{ position:relative; z-index:1; display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; width:fit-content; max-width:100%; }
+  .loja{ display:inline-flex; align-items:center; gap:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink-soft); border-radius:11px; padding:5px 12px 5px 5px; font-size:13px; font-weight:700; cursor:pointer; transition:var(--tr); }
+  .loja:hover{ border-color:var(--acc); color:var(--ink); }
+  .loja[aria-pressed="true"]{ border-color:var(--acc); background:var(--acc-wash); color:var(--ink); box-shadow:inset 0 0 0 1px var(--acc); }
+  .loja .marca{ width:26px; height:26px; border-radius:8px; font-size:10.5px; opacity:1; }
+  .loja .ok{ width:14px; height:14px; background:var(--teal); -webkit-mask:var(--marca-ok); mask:var(--marca-ok); }
+  .loja .nova{ font-size:11px; background:var(--acc); color:var(--paper); border-radius:99px; padding:1px 7px; }
   .p-titulo{ display:flex; align-items:baseline; gap:2px 12px; flex-wrap:wrap; margin-top:8px; }
   .p-produto{ font-size:19px; font-weight:700; letter-spacing:-.01em; overflow-wrap:anywhere; margin:0; line-height:1.35; min-width:0; }
   .feito .p-produto{ color:var(--ink-soft); }
@@ -243,6 +251,7 @@
     .filtros select.entrada{ flex:1 1 100%; min-width:0; }
   }
 </style>
+<script src="festivo.js"></script>
 </head>
 <body>
 
@@ -288,7 +297,7 @@
         <fieldset>
           <legend>Onde anunciar</legend>
           <div class="canais" id="etiquetas"></div>
-          <p class="dica">Cada opção marcada vira um pedido separado.</p>
+          <p class="dica">Os canais marcados ficam juntos em um só pedido.</p>
         </fieldset>
         <div class="campo">
           <label for="fObs">Observação <span class="opc">(opcional)</span></label>
@@ -432,7 +441,7 @@ $("etiquetas").innerHTML = CANAIS.map(c => `<div class="canal">${htmlMarca(c)}<s
   c.ops.map(([id, uf]) => `<label class="et-op"><input type="checkbox" value="${id}" aria-label="${esc(nomeEtiqueta(id))}"><span>${uf || "Marcar"}</span></label>`).join("")}</div></div>`).join("");
 $("filtroEtiqueta").innerHTML = `<option value="todas">Todas as etiquetas</option>` + ETIQUETAS.map(e => `<option value="${e.id}">${esc(e.label)}</option>`).join("");
 const marcadas = () => [...$("etiquetas").querySelectorAll("input:checked")].map(i => i.value);
-function atualizarBotao(){ const n = marcadas().length; $("btnEnviar").textContent = n > 1 ? `Enviar ${n} pedidos` : "Enviar pedido"; }
+function atualizarBotao(){ const n = marcadas().length; $("btnEnviar").textContent = n > 1 ? `Enviar para ${n} canais` : "Enviar pedido"; }
 $("etiquetas").addEventListener("change", atualizarBotao);
 
 $("formPedido").addEventListener("submit", async e => {
@@ -444,7 +453,8 @@ $("formPedido").addEventListener("submit", async e => {
   if (!ets.length) { aviso("Escolha pelo menos uma etiqueta para dizer onde anunciar."); $("etiquetas").querySelector("input").focus(); return; }
   const btn = $("btnEnviar"); btn.disabled = true; btn.textContent = "Enviando…";
   try {
-    // Lote: ou todos os pedidos são gravados, ou nenhum.
+    // Um documento por canal, cada um com situação e conversa próprias. O lote grava todos ou nenhum,
+    // e dá a todos o mesmo criadoEm, que é o que os reúne em um só card (ver chaveGrupo).
     const lote = fb.writeBatch(db);
     ets.forEach(etiqueta => lote.set(fb.doc(fb.collection(db, COL_PEDIDOS)), {
       produto, sku, etiqueta, observacao: $("fObs").value.trim(), status: "pendente",
@@ -452,7 +462,7 @@ $("formPedido").addEventListener("submit", async e => {
     }));
     await lote.commit();
     $("formPedido").reset(); aviso("");
-    toast(ets.length > 1 ? `${ets.length} pedidos enviados` : "Pedido enviado");
+    toast(ets.length > 1 ? `Pedido enviado para ${ets.length} canais` : "Pedido enviado");
   } catch (err) { aviso(erroTexto(err)); }
   btn.disabled = false; atualizarBotao();
 });
@@ -476,7 +486,28 @@ const temNova = p => !!p.ultimaMsg && p.ultimaMsg.autorId !== user.uid && ms(p.u
 const htmlSelo = p => p.status === "concluido" ? `<span class="selo concluido">Concluído</span>` : `<span class="selo pendente">Pendente</span>`;
 const htmlQuem = m => `<b>${m.autorId === user.uid ? "Você" : esc(m.autorNome)}</b>${m.equipe ? " (equipe)" : ""}${m.em ? ` · ${fmtData(m.em)}` : ""}`;
 
-function htmlPedido(p){
+// Canais pedidos juntos foram gravados no mesmo lote, então têm autor, produto, SKU e hora idênticos.
+const chaveGrupo = p => [p.autorId, ms(p.criadoEm), p.produto, p.sku].join("|");
+const lojaAtiva = {};     // loja escolhida em cada card: chave do grupo -> id do pedido
+const ordemLoja = p => ETIQUETAS.findIndex(e => e.id === p.etiqueta);
+
+function agrupar(pedidos){
+  const grupos = new Map();
+  pedidos.forEach(p => { const k = chaveGrupo(p); grupos.has(k) ? grupos.get(k).push(p) : grupos.set(k, [p]); });
+  return [...grupos].map(([chave, itens]) => {
+    itens.sort((a, b) => ordemLoja(a) - ordemLoja(b));
+    const pendente = itens.find(p => p.status !== "concluido");
+    return { itens, pendente: !!pendente, criado: ms(itens[0].criadoEm), concluido: Math.max(...itens.map(p => ms(p.concluidoEm))),
+      ativo: itens.find(p => p.id === lojaAtiva[chave]) || pendente || itens[0] };
+  });
+}
+
+const htmlLojas = g => g.itens.length < 2 ? "" : `<div class="lojas" role="group" aria-label="Lojas deste pedido">${g.itens.map(p =>
+  `<button class="loja" type="button" data-act="loja" data-id="${p.id}" aria-pressed="${p === g.ativo}">${htmlMarca(ETIQUETAS.find(e => e.id === p.etiqueta)?.canal)}${esc(nomeEtiqueta(p.etiqueta))}${
+    p.status === "concluido" ? `<span class="ok" role="img" aria-label="concluído"></span>` : ""}${temNova(p) ? `<span class="nova">nova</span>` : ""}</button>`).join("")}</div>`;
+
+function htmlPedido(g){
+  const p = g.ativo;
   const equipe = visao === "equipe", feito = p.status === "concluido", autor = p.autorId === user.uid;
   const alvo = `${esc(p.produto)}, ${esc(nomeEtiqueta(p.etiqueta))}`, ultima = ultimaMensagem(p);
   let acoes = equipe ? `<button class="concluir" type="button" data-act="marcar" data-id="${p.id}" aria-label="${feito ? "Reabrir" : "Concluir"}: ${alvo}">${feito ? "Reabrir" : "Concluir"}</button>` : "";
@@ -485,6 +516,7 @@ function htmlPedido(p){
   return `<li class="pedido ${feito ? "feito" : ""}">
     ${htmlMarca(ETIQUETAS.find(e => e.id === p.etiqueta)?.canal) || "<span></span>"}
     <div class="p-corpo">
+      ${htmlLojas(g)}
       <div class="p-canal"><b>${esc(nomeEtiqueta(p.etiqueta))}</b>${htmlSelo(p)}${temNova(p) ? `<span class="selo nova">Nova mensagem</span>` : ""}</div>
       <div class="p-titulo"><h3 class="p-produto"><button class="p-abrir" type="button" data-act="conversar" data-id="${p.id}">${esc(p.produto)}</button></h3>${p.sku ? `<span class="sku">${esc(p.sku)}</span>` : ""}</div>
       ${ultima ? `<div class="obs ultima ${ultima.equipe ? "equipe" : ""}"><b>Última mensagem · ${htmlQuem(ultima).replace(/<\/?b>/g, "")}</b><div>${esc(ultima.texto)}</div></div>` : ""}
@@ -510,7 +542,7 @@ function render(){
   }
   const todos = pedidosAtuais(), pend = todos.filter(p => p.status !== "concluido").length, conc = todos.length - pend;
   $("resumo").textContent = !todos.length ? "" : equipe && conc >= MAX_CONCLUIDOS
-    ? `${pend} pendente${pend === 1 ? "" : "s"}, com os últimos ${MAX_CONCLUIDOS} concluídos` : `${conc} de ${todos.length} concluído${todos.length === 1 ? "" : "s"}`;
+    ? `${pend} pendente${pend === 1 ? "" : "s"}, com os últimos ${MAX_CONCLUIDOS} concluídos` : `${conc} de ${todos.length} anúncio${todos.length === 1 ? " concluído" : "s concluídos"}`;
   $("progresso").hidden = !todos.length;
   $("barra").style.width = `${todos.length ? conc / todos.length * 100 : 0}%`;
   const contagem = { todos: todos.length, pendente: pend, concluido: conc };
@@ -520,11 +552,12 @@ function render(){
   });
 
   const st = filtroStatus, et = $("filtroEtiqueta").value, q = norm($("busca").value.trim());
-  const lista = todos.filter(p => (st === "todos" || p.status === st) && (et === "todas" || p.etiqueta === et)
-    && (!q || norm(`${p.produto} ${p.sku} ${p.autorNome} ${p.autorEmail}`).includes(q)));
+  // Com filtro, o card mostra só as lojas que atendem a ele.
+  const lista = agrupar(todos.filter(p => (st === "todos" || p.status === st) && (et === "todas" || p.etiqueta === et)
+    && (!q || norm(`${p.produto} ${p.sku} ${p.autorNome} ${p.autorEmail}`).includes(q))));
   // Pendentes primeiro, do mais antigo ao mais novo (ordem de atendimento); depois os concluídos, do mais recente ao mais antigo.
-  lista.sort((a, b) => a.status !== b.status ? (a.status === "concluido" ? 1 : -1)
-    : a.status === "concluido" ? ms(b.concluidoEm) - ms(a.concluidoEm) : ms(a.criadoEm) - ms(b.criadoEm));
+  // Um card só vai para o fim quando todas as lojas dele estão concluídas.
+  lista.sort((a, b) => a.pendente !== b.pendente ? (a.pendente ? -1 : 1) : a.pendente ? a.criado - b.criado : b.concluido - a.concluido);
 
   // A lista é refeita a cada atualização do banco: devolve o foco ao mesmo botão.
   const foco = document.activeElement, dentro = $("lista").contains(foco);
@@ -542,6 +575,7 @@ $("lista").addEventListener("click", async e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const { act, id } = el.dataset, ref = fb.doc(db, COL_PEDIDOS, id), p = pedidosAtuais().find(x => x.id === id);
   if (!p) return;
+  lojaAtiva[chaveGrupo(p)] = id; // a loja em que a pessoa mexeu continua selecionada
   try {
     if (act === "marcar") {
       // O cartão muda de lugar ao concluir: ignora o 2º clique de um clique duplo, que cairia em outro pedido.
@@ -552,7 +586,9 @@ $("lista").addEventListener("click", async e => {
       await fb.updateDoc(ref, concluir
         ? { status: "concluido", concluidoEm: fb.serverTimestamp(), concluidoPor: nomeUsuario() }
         : { status: "pendente", concluidoEm: fb.deleteField(), concluidoPor: fb.deleteField() });
-      toast(concluir ? "Pedido concluído" : "Pedido voltou para pendente");
+      toast(`${nomeEtiqueta(p.etiqueta)}: ${concluir ? "concluído" : "voltou para pendente"}`);
+    } else if (act === "loja") {
+      render();
     } else if (act === "conversar") {
       abrirChat(p);
     } else if (act === "excluir") {
@@ -562,7 +598,7 @@ $("lista").addEventListener("click", async e => {
       while (msgs.length > 400) { const parte = fb.writeBatch(db); msgs.splice(0, 400).forEach(m => parte.delete(m.ref)); await parte.commit(); }
       const lote = fb.writeBatch(db); msgs.forEach(m => lote.delete(m.ref)); lote.delete(ref);
       await lote.commit();
-      toast("Pedido excluído");
+      toast(`${nomeEtiqueta(p.etiqueta)}: pedido excluído`);
     }
     aviso("");
   } catch (err) { aviso(erroTexto(err)); render(); }
