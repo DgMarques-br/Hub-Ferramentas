@@ -42,9 +42,15 @@ service cloud.firestore {
     }
 
     // Mensagem assinada por quem está logado, com a hora do servidor; só a equipe assina como equipe.
+    // Pode ter texto, imagem (comprimida, guardada na própria mensagem) ou os dois.
+    // No resumo do pedido (ultimaMsg) a imagem não é copiada: só fica temImagem = true.
     function paMensagemValida(m, hora) {
-      return m.keys().hasOnly(['texto', 'autorId', 'autorNome', 'equipe', hora])
-        && m.texto is string && m.texto.size() >= 1 && m.texto.size() <= 1000
+      return m.keys().hasOnly(['texto', 'autorId', 'autorNome', 'equipe', 'imagem', 'temImagem', hora])
+        && m.texto is string && m.texto.size() <= 1000
+        && (m.texto.size() >= 1 || 'imagem' in m || m.get('temImagem', false) == true)
+        && (!('imagem' in m) || (m.imagem is string && m.imagem.size() <= 320000
+             && m.imagem.matches('data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+')))
+        && (!('temImagem' in m) || m.temImagem is bool)
         && m.autorId == request.auth.uid
         && m.autorNome is string && m.autorNome.size() <= 200
         && m[hora] == request.time
@@ -56,8 +62,13 @@ service cloud.firestore {
       allow read: if (paLogado() && resource.data.autorId == request.auth.uid) || paEquipe();
 
       allow create: if paLogado()
-        && request.resource.data.keys().hasOnly(['produto', 'sku', 'etiqueta', 'observacao', 'status',
-             'criadoEm', 'autorId', 'autorEmail', 'autorNome'])
+        && request.resource.data.keys().hasOnly(['produto', 'sku', 'etiqueta', 'tipo', 'anuncioRef', 'observacao',
+             'status', 'criadoEm', 'autorId', 'autorEmail', 'autorNome'])
+        // Catálogo: só Mercado Livre, sempre com o anúncio existente (link ou código).
+        && ((request.resource.data.tipo == 'anuncio' && !('anuncioRef' in request.resource.data))
+          || (request.resource.data.tipo == 'catalogo' && request.resource.data.etiqueta in ['ml-sp', 'ml-mg']
+            && request.resource.data.anuncioRef is string
+            && request.resource.data.anuncioRef.size() >= 1 && request.resource.data.anuncioRef.size() <= 300))
         && request.resource.data.produto is string
         && request.resource.data.produto.size() >= 3 && request.resource.data.produto.size() <= 200
         && request.resource.data.sku is string
@@ -89,8 +100,12 @@ service cloud.firestore {
         function pedido() {
           return get(/databases/$(database)/documents/pedidos_anuncios/$(id)).data;
         }
+        // Na criação usa getAfter: as imagens do pedido são gravadas no mesmo lote que o próprio pedido.
+        function pedidoDepois() {
+          return getAfter(/databases/$(database)/documents/pedidos_anuncios/$(id)).data;
+        }
         allow read: if paLogado() && (pedido().autorId == request.auth.uid || paEquipe());
-        allow create: if paLogado() && (pedido().autorId == request.auth.uid || paEquipe())
+        allow create: if paLogado() && (pedidoDepois().autorId == request.auth.uid || paEquipe())
           && paMensagemValida(request.resource.data, 'criadoEm');
         // Apagadas somente junto com o pedido, por quem pode excluí-lo.
         allow delete: if paAdmin()
