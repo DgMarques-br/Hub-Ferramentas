@@ -43,7 +43,6 @@ service cloud.firestore {
 
     // Mensagem assinada por quem está logado, com a hora do servidor; só a equipe assina como equipe.
     // Pode ter texto, imagem (comprimida, guardada na própria mensagem) ou os dois.
-    // No resumo do pedido (ultimaMsg) a imagem não é copiada: só fica temImagem = true.
     function paMensagemValida(m, hora) {
       return m.keys().hasOnly(['texto', 'autorId', 'autorNome', 'equipe', 'imagem', 'temImagem', hora])
         && m.texto is string && m.texto.size() <= 1000
@@ -57,13 +56,29 @@ service cloud.firestore {
         && (m.equipe == false || (m.equipe == true && paEquipe()));
     }
 
+    // Resumo da última mensagem (ultimaMsg) no pedido: aponta para uma mensagem que existe (id)
+    // e repete exatamente os dados dela. Vale ao enviar, ao editar e ao excluir mensagens.
+    // A imagem não é copiada: só fica temImagem = true.
+    function paResumoValido(pedidoId, m) {
+      let msg = getAfter(/databases/$(database)/documents/pedidos_anuncios/$(pedidoId)/mensagens/$(m.id)).data;
+      return m.keys().hasOnly(['id', 'texto', 'autorId', 'autorNome', 'equipe', 'temImagem', 'editada', 'em'])
+        && m.id is string
+        && m.texto == msg.texto && m.autorId == msg.autorId && m.autorNome == msg.autorNome
+        && m.equipe == msg.equipe && m.em == msg.criadoEm
+        && m.get('temImagem', false) == ('imagem' in msg)
+        && m.get('editada', false) == ('editadoEm' in msg);
+    }
+
     match /pedidos_anuncios/{id} {
       // Quem pede vê só os próprios pedidos; a equipe vê todos.
       allow read: if (paLogado() && resource.data.autorId == request.auth.uid) || paEquipe();
 
       allow create: if paLogado()
-        && request.resource.data.keys().hasOnly(['produto', 'sku', 'etiqueta', 'tipo', 'anuncioRef', 'observacao',
+        && request.resource.data.keys().hasOnly(['produto', 'sku', 'etiqueta', 'tipo', 'anuncioRef', 'links', 'observacao',
              'status', 'criadoEm', 'autorId', 'autorEmail', 'autorNome'])
+        // Links de referência: lista com no máximo 5 endereços.
+        && (!('links' in request.resource.data)
+          || (request.resource.data.links is list && request.resource.data.links.size() <= 5))
         // Catálogo: só Mercado Livre, sempre com o anúncio existente (link ou código).
         && ((request.resource.data.tipo == 'anuncio' && !('anuncioRef' in request.resource.data))
           || (request.resource.data.tipo == 'catalogo' && request.resource.data.etiqueta in ['ml-sp', 'ml-mg']
@@ -82,20 +97,25 @@ service cloud.firestore {
         && request.resource.data.autorEmail == request.auth.token.email
         && request.resource.data.autorNome is string && request.resource.data.autorNome.size() <= 200;
 
-      // A equipe altera o andamento; a equipe e quem pediu atualizam o resumo da última mensagem.
-      // Ninguém altera o pedido original.
+      // A equipe altera o andamento; a equipe e quem pediu atualizam o resumo da última mensagem
+      // (ou o removem, quando a conversa fica vazia); quem pediu edita ou apaga a própria observação.
+      // O restante do pedido original não muda.
       allow update: if (paEquipe()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'concluidoEm', 'concluidoPor'])
         && request.resource.data.status in ['pendente', 'concluido'])
         || (((paLogado() && resource.data.autorId == request.auth.uid) || paEquipe())
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ultimaMsg'])
-        && paMensagemValida(request.resource.data.ultimaMsg, 'em'));
+        && (!('ultimaMsg' in request.resource.data) || paResumoValido(id, request.resource.data.ultimaMsg)))
+        || (paLogado() && resource.data.autorId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['observacao', 'observacaoEditadaEm'])
+        && request.resource.data.observacao is string && request.resource.data.observacao.size() <= 1000
+        && request.resource.data.observacaoEditadaEm == request.time);
 
       // Quem pediu pode cancelar enquanto estiver pendente.
       allow delete: if paAdmin()
         || (paLogado() && resource.data.autorId == request.auth.uid && resource.data.status == 'pendente');
 
-      // Conversa do pedido: só entre quem pediu e a equipe. Mensagens não podem ser editadas.
+      // Conversa do pedido: só entre quem pediu e a equipe. Cada pessoa edita e exclui as próprias mensagens.
       match /mensagens/{msgId} {
         function pedido() {
           return get(/databases/$(database)/documents/pedidos_anuncios/$(id)).data;
@@ -107,8 +127,16 @@ service cloud.firestore {
         allow read: if paLogado() && (pedido().autorId == request.auth.uid || paEquipe());
         allow create: if paLogado() && (pedidoDepois().autorId == request.auth.uid || paEquipe())
           && paMensagemValida(request.resource.data, 'criadoEm');
-        // Apagadas somente junto com o pedido, por quem pode excluí-lo.
+        // Edição: só o texto, pelo autor; marca a hora (editadoEm). Mensagem só com imagem pode ficar sem texto.
+        allow update: if paLogado() && resource.data.autorId == request.auth.uid
+          && (pedido().autorId == request.auth.uid || paEquipe())
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['texto', 'editadoEm'])
+          && request.resource.data.texto is string && request.resource.data.texto.size() <= 1000
+          && (request.resource.data.texto.size() >= 1 || 'imagem' in resource.data)
+          && request.resource.data.editadoEm == request.time;
+        // O autor apaga a própria mensagem; as demais saem junto com o pedido, por quem pode excluí-lo.
         allow delete: if paAdmin()
+          || (paLogado() && resource.data.autorId == request.auth.uid)
           || (paLogado() && pedido().autorId == request.auth.uid && pedido().status == 'pendente');
       }
     }

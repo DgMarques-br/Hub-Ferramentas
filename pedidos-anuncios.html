@@ -239,8 +239,25 @@
   .selo.catalogo::before{ border-radius:2px; }
   .ref{ margin:8px 0 0; font-size:13.5px; overflow-wrap:anywhere; position:relative; z-index:1; width:fit-content; max-width:100%; }
   .ref b{ font-weight:700; color:var(--ink-soft); }
-  .texto-link{ color:inherit; text-decoration:underline; text-underline-offset:2px; position:relative; z-index:1; overflow-wrap:anywhere; }
-  .msg.minha .texto-link{ color:var(--paper); }
+  /* Link compacto: mostra loja e código; o endereço completo fica na dica (title) e no próprio link. */
+  .texto-link{ display:inline-flex; align-items:center; gap:5px; max-width:100%; vertical-align:bottom; padding:1px 9px 1px 7px; border-radius:999px;
+    background:var(--acc-wash); color:var(--acc); font-size:.92em; font-weight:700; line-height:1.6; text-decoration:none; position:relative; z-index:1; white-space:nowrap; }
+  .texto-link span{ overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  .texto-link svg{ width:12px; height:12px; flex:0 0 auto; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+  .texto-link:hover span{ text-decoration:underline; text-underline-offset:2px; }
+  .msg.minha .texto-link{ background:rgba(255,255,255,.2); color:var(--paper); }
+  .links{ display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; margin:8px 0 0; font-size:13.5px; position:relative; z-index:1; width:fit-content; max-width:100%; }
+  .links b{ font-weight:700; color:var(--ink-soft); }
+  .chat-info .links{ margin-top:10px; }
+  /* Editar e excluir mensagens próprias */
+  .msg-acoes{ display:flex; gap:12px; justify-content:flex-end; margin-top:4px; opacity:0; transition:opacity .15s; }
+  .msg:hover .msg-acoes, .msg:focus-within .msg-acoes{ opacity:1; }
+  @media (hover:none){ .msg-acoes{ opacity:1; } }
+  .msg-acoes .btn-link{ font-size:12px; padding:2px 0; }
+  .msg-editada{ font-style:italic; }
+  .msg-edicao{ display:flex; flex-direction:column; gap:8px; min-width:min(420px,70vw); }
+  .msg-edicao textarea.entrada{ min-height:70px; resize:vertical; field-sizing:content; max-height:240px; }
+  .msg-edicao div{ display:flex; gap:8px; justify-content:flex-end; }
   .anexar{ display:inline-flex; align-items:center; gap:7px; border:1px dashed var(--line); background:none; border-radius:10px; padding:8px 12px; font-size:13px; font-weight:700; color:var(--ink-soft); cursor:pointer; transition:var(--tr); }
   .anexar:hover{ border-color:var(--acc); color:var(--acc); }
   .anexar svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
@@ -342,14 +359,19 @@
         </fieldset>
         <div class="campo">
           <label for="fObs">Observação <span class="opc">(opcional)</span></label>
-          <textarea class="entrada" id="fObs" maxlength="1000" placeholder="Preço, prazo, link de referência…"></textarea>
+          <textarea class="entrada" id="fObs" maxlength="1000" placeholder="Preço, prazo, detalhes do anúncio…"></textarea>
+        </div>
+        <div class="campo">
+          <label for="fLinks">Links de referência <span class="opc">(opcional, até 5)</span></label>
+          <textarea class="entrada" id="fLinks" rows="2" maxlength="2500" placeholder="Um link por linha: fornecedor, concorrente, fotos…"></textarea>
+          <p class="dica">Aparecem no pedido como atalhos curtos (ex.: Mercado Livre · MLB123…).</p>
         </div>
         <div class="campo">
           <span class="rotulo">Imagens <span class="opc">(opcional, até 3)</span></span>
           <button class="anexar" type="button" id="fAnexar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg>Adicionar imagem</button>
           <input type="file" id="fArquivos" accept="image/*" multiple hidden>
           <div class="anexos" id="fAnexos"></div>
-          <p class="dica">Também dá para colar (Ctrl + V) ou arrastar imagens. Links colados no texto viram clicáveis.</p>
+          <p class="dica">Também dá para colar (Ctrl + V) ou arrastar imagens.</p>
         </div>
         <div class="form-fim"><button class="btn btn-acao" id="btnEnviar" type="submit">Enviar pedido</button></div>
       </form>
@@ -383,6 +405,7 @@
     <div class="chat-info">
       <div class="p-canal" id="chatCanal"></div>
       <div class="p-titulo"><h2 id="chatTitulo"></h2><span class="sku" id="chatSku"></span></div>
+      <div id="chatLinks"></div>
     </div>
     <button class="btn chat-fechar" id="chatFechar" type="button" aria-label="Fechar conversa">×</button>
   </div>
@@ -495,11 +518,42 @@ const nomeUsuario = () => (user.displayName || user.email.split("@")[0]).slice(0
 /* ---------- Links e imagens ---------- */
 // Recebe texto JÁ escapado e transforma http(s)://... em link (só esses dois protocolos).
 // O link termina em espaço, "<" ou em aspas/sinais que o esc() transformou em entidades.
+// O link aparece como um atalho curto ("Mercado Livre · MLBU1736100682"); o endereço inteiro fica na dica.
 const comLinks = html => html.replace(/\bhttps?:\/\/(?:(?!&quot;|&#39;|&lt;|&gt;)[^\s<])+/g, url => {
   const fim = url.match(/[.,;:!?)\]]+$/)?.[0] || "", limpo = url.slice(0, url.length - fim.length);
-  return `<a class="texto-link" href="${limpo}" target="_blank" rel="noopener noreferrer">${limpo}</a>${fim}`;
+  return htmlLink(limpo.replace(/&amp;/g, "&")) + fim;
 });
 const textoRico = t => comLinks(esc(t));
+
+// Nome curto de um endereço: loja + código do produto quando reconhece o site; senão, site › página.
+const SITES = [
+  [/(^|\.)mercadoli[vb]re\.com/, "Mercado Livre", (u, c) => c.match(/MLB[A-Z]?-?\d{5,}/i)?.[0].replace("-", "").toUpperCase()],
+  [/(^|\.)amazon\./, "Amazon", (u, c) => c.match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})/i)?.[1].toUpperCase()],
+  [/(^|\.)shopee\.com/, "Shopee", (u, c) => c.match(/-i\.\d+\.(\d+)/)?.[1] || c.match(/\/product\/\d+\/(\d+)/)?.[1]],
+  [/(^|\.)(magazineluiza\.com\.br|magalu\.com)$/, "Magalu", (u, c) => c.match(/\/p\/([a-z0-9]{6,})/i)?.[1]],
+  [/(^|\.)tiktok\.com$/, "TikTok", (u, c) => c.match(/\/(?:product|video)\/(\d+)/)?.[1]],
+  [/(^|\.)(drive|docs)\.google\.com$/, "Google Drive", () => ""],
+];
+function rotuloLink(url){
+  let u; try { u = new URL(url); } catch { return url; }
+  let caminho = u.pathname; try { caminho = decodeURIComponent(caminho); } catch {}
+  const host = u.hostname.replace(/^www\./, "");
+  for (const [re, nome, codigo] of SITES) if (re.test(host)) {
+    const c = codigo(u, u.pathname + u.search);
+    return c ? `${nome} · ${c}` : nome;
+  }
+  let pagina = caminho.split("/").filter(Boolean).at(-1)?.replace(/\.[a-z0-9]{2,5}$/i, "").replace(/[-_+]+/g, " ").trim();
+  if (pagina?.length > 36) pagina = pagina.slice(0, 35).trimEnd() + "…";
+  return pagina ? `${host} › ${pagina}` : host;
+}
+const ICONE_LINK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>`;
+// Recebe o endereço sem escapar; só gera link para http(s).
+const htmlLink = url => /^https?:\/\//i.test(url)
+  ? `<a class="texto-link" href="${esc(url)}" title="${esc(url)}" target="_blank" rel="noopener noreferrer">${ICONE_LINK}<span>${esc(rotuloLink(url))}</span></a>`
+  : esc(url);
+// Campo "Links de referência": um por linha, só http(s), sem repetir, no máximo 5.
+const MAX_LINKS = 5;
+const lerLinks = t => [...new Set(t.split(/\s+/).map(l => l.trim()).filter(Boolean))];
 
 // Sem o Storage do Firebase (exige plano pago), a imagem vai comprimida para dentro da mensagem.
 // Limite alinhado com firestore-pedidos-anuncios.rules (320000 caracteres).
@@ -585,6 +639,9 @@ $("formPedido").addEventListener("submit", async e => {
   if (!sku) { aviso("Informe o SKU do produto."); $("fSku").focus(); return; }
   const catalogo = tipoPedido === "catalogo", anuncioRef = $("fRef").value.trim();
   if (catalogo && !anuncioRef) { aviso("Informe o link ou o código do anúncio existente no Mercado Livre."); $("fRef").focus(); return; }
+  const links = lerLinks($("fLinks").value);
+  if (links.some(l => !/^https?:\/\/\S+\.\S+/i.test(l) || l.length > 500)) { aviso("Cada link precisa começar com http:// ou https:// (um por linha)."); $("fLinks").focus(); return; }
+  if (links.length > MAX_LINKS) { aviso(`Até ${MAX_LINKS} links por pedido. Os demais podem ir na conversa.`); $("fLinks").focus(); return; }
   if (!ets.length) { aviso(catalogo ? "Escolha Mercado Livre SP ou MG." : "Escolha pelo menos uma etiqueta para dizer onde anunciar."); $("etiquetas").querySelector("input").focus(); return; }
   const btn = $("btnEnviar"); btn.disabled = true; btn.textContent = "Enviando…";
   try {
@@ -595,7 +652,8 @@ $("formPedido").addEventListener("submit", async e => {
     ets.forEach(etiqueta => {
       const ref = fb.doc(fb.collection(db, COL_PEDIDOS));
       lote.set(ref, {
-        produto, sku, etiqueta, tipo: tipoPedido, ...(catalogo ? { anuncioRef } : {}), observacao: $("fObs").value.trim(), status: "pendente",
+        produto, sku, etiqueta, tipo: tipoPedido, ...(catalogo ? { anuncioRef } : {}), ...(links.length ? { links } : {}),
+        observacao: $("fObs").value.trim(), status: "pendente",
         criadoEm: fb.serverTimestamp(), autorId: user.uid, autorEmail: user.email, autorNome: nomeUsuario()
       });
       imagens.forEach(imagem => lote.set(fb.doc(colMensagens(ref.id)),
@@ -618,7 +676,9 @@ function pedidosAtuais(){
 // Pedidos antigos guardavam uma observação de cada lado; elas abrem a conversa como primeiras mensagens.
 function mensagensIniciais(p){
   const m = [];
-  if (p.observacao) m.push({ texto: p.observacao, autorId: p.autorId, autorNome: p.autorNome || p.autorEmail, equipe: false, em: p.observacaoEm || p.criadoEm });
+  // A observação do pedido é a primeira mensagem de quem pediu; ela a edita no próprio pedido (id "obs").
+  if (p.observacao) m.push({ id: "obs", texto: p.observacao, autorId: p.autorId, autorNome: p.autorNome || p.autorEmail, equipe: false,
+    em: p.observacaoEm || p.criadoEm, ...(p.observacaoEditadaEm ? { editadoEm: p.observacaoEditadaEm } : {}) });
   if (p.observacaoEquipe) m.push({ texto: p.observacaoEquipe, autorId: null, autorNome: p.observacaoEquipePor || "Equipe", equipe: true, em: p.observacaoEquipeEm });
   return m.sort((a, b) => ms(a.em) - ms(b.em));
 }
@@ -626,9 +686,12 @@ const ultimaMensagem = p => p.ultimaMsg || mensagensIniciais(p).at(-1);
 const temNova = p => !!p.ultimaMsg && p.ultimaMsg.autorId !== user.uid && ms(p.ultimaMsg.em) > (vistos[p.id] || 0);
 const resumoMsg = m => m.texto ? (m.temImagem || m.imagem ? "📷 " : "") + m.texto : "📷 Imagem";
 const htmlTipo = p => p.tipo === "catalogo" ? `<span class="selo catalogo">Catálogo</span>` : "";
-const htmlRef = p => p.tipo === "catalogo" && p.anuncioRef ? `<p class="ref"><b>Anúncio existente:</b> ${textoRico(p.anuncioRef)}</p>` : "";
+const htmlRef = p => p.tipo === "catalogo" && p.anuncioRef ? `<p class="links ref"><b>Anúncio existente:</b> ${textoRico(p.anuncioRef)}</p>` : "";
+const linksDe = p => Array.isArray(p.links) ? p.links.filter(l => typeof l === "string" && /^https?:\/\//i.test(l)) : [];
+const htmlLinks = p => linksDe(p).length ? `<p class="links"><b>Links:</b> ${linksDe(p).map(htmlLink).join("")}</p>` : "";
 const htmlSelo = p => p.status === "concluido" ? `<span class="selo concluido">Concluído</span>` : `<span class="selo pendente">Pendente</span>`;
-const htmlQuem = m => `<b>${m.autorId === user.uid ? "Você" : esc(m.autorNome)}</b>${m.equipe ? " (equipe)" : ""}${m.em ? ` · ${fmtData(m.em)}` : ""}`;
+const htmlQuem = m => `<b>${m.autorId === user.uid ? "Você" : esc(m.autorNome)}</b>${m.equipe ? " (equipe)" : ""}${m.em ? ` · ${fmtData(m.em)}` : ""}${
+  m.editadoEm || m.editada ? ` · <span class="msg-editada">editada</span>` : ""}`;
 
 // Canais pedidos juntos foram gravados no mesmo lote, então têm autor, produto, SKU e hora idênticos.
 const chaveGrupo = p => [p.autorId, ms(p.criadoEm), p.produto, p.sku].join("|");
@@ -663,7 +726,7 @@ function htmlPedido(g){
       ${htmlLojas(g)}
       <div class="p-canal"><b>${esc(nomeEtiqueta(p.etiqueta))}</b>${htmlTipo(p)}${htmlSelo(p)}${temNova(p) ? `<span class="selo nova">Nova mensagem</span>` : ""}</div>
       <div class="p-titulo"><h3 class="p-produto"><button class="p-abrir" type="button" data-act="conversar" data-id="${p.id}">${esc(p.produto)}</button></h3>${p.sku ? `<span class="sku">${esc(p.sku)}</span>` : ""}</div>
-      ${htmlRef(p)}
+      ${htmlRef(p)}${htmlLinks(p)}
       ${ultima ? `<div class="obs ultima ${ultima.equipe ? "equipe" : ""}"><b>Última mensagem · ${htmlQuem(ultima).replace(/<\/?b>/g, "")}</b><div>${textoRico(resumoMsg(ultima))}</div></div>` : ""}
       <p class="p-meta">Pedido ${equipe ? `por ${esc(p.autorNome || p.autorEmail)} ` : ""}em ${fmtData(p.criadoEm)}${feito ? ` · Concluído${p.concluidoPor ? ` por ${esc(p.concluidoPor)}` : ""} em ${fmtData(p.concluidoEm)}` : ""}</p>
     </div>
@@ -760,12 +823,13 @@ function marcarVisto(p){
 }
 
 function abrirChat(p){
-  chatId = p.id; chatPedido = p; chatNovas = null;
+  chatId = p.id; chatPedido = p; chatNovas = null; edicao = null;
   $("chatTexto").value = rascunhos[p.id] || ""; mostrarAviso($("avisoChat"), "");
   marcarVisto(p); renderChat(); render();
   $("chat").showModal(); $("chatTexto").focus();
   pararChat = fb.onSnapshot(fb.query(colMensagens(p.id), fb.orderBy("criadoEm")), snap => {
-    chatNovas = snap.docs.map(d => { const m = d.data({ serverTimestamps: "estimate" }); return { ...m, em: m.criadoEm }; });
+    // "pendente": ainda não confirmada pelo servidor; não dá para editar/excluir até lá.
+    chatNovas = snap.docs.map(d => { const m = d.data({ serverTimestamps: "estimate" }); return { ...m, id: d.id, ref: d.ref, em: m.criadoEm, pendente: !!d.metadata?.hasPendingWrites }; });
     renderChat();
   }, err => { chatNovas = []; renderChat(); mostrarAviso($("avisoChat"), erroTexto(err)); });
 }
@@ -775,15 +839,104 @@ function renderChat(){
   $("chatMarca").innerHTML = htmlMarca(ETIQUETAS.find(e => e.id === p.etiqueta)?.canal);
   $("chatCanal").innerHTML = `<b>${esc(nomeEtiqueta(p.etiqueta))}</b>${htmlTipo(p)}${htmlSelo(p)}`;
   $("chatTitulo").textContent = p.produto; $("chatSku").textContent = p.sku || "";
+  $("chatLinks").innerHTML = htmlRef(p) + htmlLinks(p);
   const msgs = [...mensagensIniciais(p), ...(chatNovas || [])];
+  // A lista é refeita a cada atualização: guarda o texto e o cursor de quem está editando uma mensagem.
+  const campo = lista.querySelector(".msg-edicao textarea"), comFoco = campo && document.activeElement === campo;
+  const cursor = comFoco ? [campo.selectionStart, campo.selectionEnd] : null;
+  if (edicao && !msgs.some(m => m.id === edicao.id)) edicao = null; // apagada enquanto era editada
   // Só desce sozinho se a pessoa já estava no fim, para não atrapalhar quem relê mensagens antigas.
-  const noFim = lista.scrollHeight - lista.scrollTop - lista.clientHeight < 80, antes = lista.childElementCount;
-  lista.innerHTML = msgs.map(m => `<li class="msg ${m.equipe ? "equipe" : ""} ${m.autorId === user.uid ? "minha" : ""}"><p class="msg-quem">${htmlQuem(m)}</p>${
-    imagemSegura(m.imagem) ? `<img class="msg-img" src="${m.imagem}" alt="Imagem enviada por ${esc(m.autorNome)}">` : ""}${m.texto ? `<div class="msg-texto">${textoRico(m.texto)}</div>` : ""}</li>`).join("")
+  const noFim = lista.scrollHeight - lista.scrollTop - lista.clientHeight < 80, antes = lista.childElementCount, topo = lista.scrollTop;
+  lista.innerHTML = msgs.map(m => {
+    const minha = m.autorId === user.uid, editando = edicao?.id === m.id && minha;
+    const podeMexer = minha && m.id && !m.pendente && !editando;
+    return `<li class="msg ${m.equipe ? "equipe" : ""} ${minha ? "minha" : ""}" ${m.id ? `data-msg="${esc(m.id)}"` : ""}><p class="msg-quem">${htmlQuem(m)}</p>${
+      imagemSegura(m.imagem) ? `<img class="msg-img" src="${m.imagem}" alt="Imagem enviada por ${esc(m.autorNome)}">` : ""}${
+      editando ? `<form class="msg-edicao"><textarea class="entrada" maxlength="1000" aria-label="Editar mensagem">${esc(edicao.texto)}</textarea>
+        <div><button class="btn" type="button" data-msg-act="cancelar">Cancelar</button><button class="btn btn-acao" type="submit">Salvar</button></div></form>`
+      : m.texto ? `<div class="msg-texto">${textoRico(m.texto)}</div>` : ""}${
+      podeMexer ? `<div class="msg-acoes">${m.texto ? `<button class="btn-link" type="button" data-msg-act="editar">Editar</button>` : ""}<button class="btn-link danger" type="button" data-msg-act="excluir">Excluir</button></div>` : ""}</li>`;
+  }).join("")
     || `<li class="chat-vazio">${chatNovas ? (visao === "equipe" ? "Nenhuma mensagem ainda. Escreva para quem fez o pedido." : "Nenhuma mensagem ainda. Escreva para a equipe de cadastro.") : "Carregando conversa…"}</li>`;
-  descerChat = noFim || antes <= 1 || msgs.at(-1)?.autorId === user.uid;
-  if (descerChat) lista.scrollTop = lista.scrollHeight;
+  const novoCampo = lista.querySelector(".msg-edicao textarea");
+  if (novoCampo && cursor) { novoCampo.focus(); novoCampo.setSelectionRange(...cursor); }
+  descerChat = !edicao && (noFim || antes <= 1 || msgs.at(-1)?.autorId === user.uid);
+  lista.scrollTop = descerChat ? lista.scrollHeight : topo;
 }
+
+/* ---------- Editar e excluir mensagens ---------- */
+let edicao = null; // { id, texto } da mensagem sendo editada
+const mensagemPorId = id => [...mensagensIniciais(chatPedido), ...(chatNovas || [])].find(m => m.id === id);
+
+// Resumo mostrado na lista: a última mensagem real da conversa (num envio com imagens, a que leva o texto).
+// Ele aponta para a mensagem (id) e repete os dados dela; as regras conferem que são iguais.
+function resumoDe(msgs){
+  const reais = msgs.filter(m => m.id && m.id !== "obs");
+  if (!reais.length) return null;
+  const t = ms(reais.at(-1).criadoEm), grupo = reais.filter(m => ms(m.criadoEm) === t), m = grupo.find(x => x.texto) || grupo[0];
+  return { id: m.id, texto: m.texto || "", autorId: m.autorId, autorNome: m.autorNome, equipe: m.equipe,
+    ...(m.imagem ? { temImagem: true } : {}), ...(m.editadoEm ? { editada: true } : {}), em: m.criadoEm };
+}
+// Inclui no lote a atualização do resumo, se a mudança afetou a última mensagem.
+function ajustarResumo(lote, pedidoId, msgsDepois){
+  const atual = chatPedido?.ultimaMsg, novo = resumoDe(msgsDepois);
+  if (!atual && !novo) return;
+  const igual = atual && novo && atual.id === novo.id && atual.texto === novo.texto && !!atual.editada === !!novo.editada && ms(atual.em) === ms(novo.em);
+  if (!igual) lote.update(fb.doc(db, COL_PEDIDOS, pedidoId), { ultimaMsg: novo || fb.deleteField() });
+}
+
+$("chatMsgs").addEventListener("click", async e => {
+  const b = e.target.closest("[data-msg-act]"); if (!b) return;
+  const id = b.closest("[data-msg]")?.dataset.msg, m = id && mensagemPorId(id), pedidoId = chatId;
+  if (!m || !pedidoId) return;
+  const act = b.dataset.msgAct;
+  if (act === "editar") { edicao = { id, texto: m.texto || "" }; renderChat(); const c = $("chatMsgs").querySelector(".msg-edicao textarea"); c?.focus(); c?.setSelectionRange(c.value.length, c.value.length); return; }
+  if (act === "cancelar") { edicao = null; renderChat(); return; }
+  if (act !== "excluir" || !confirm("Excluir esta mensagem? Ela some para todos da conversa.")) return;
+  b.disabled = true;
+  try {
+    if (id === "obs") {
+      await fb.updateDoc(fb.doc(db, COL_PEDIDOS, pedidoId), { observacao: "", observacaoEditadaEm: fb.serverTimestamp() });
+    } else {
+      const lote = fb.writeBatch(db);
+      lote.delete(m.ref);
+      ajustarResumo(lote, pedidoId, chatNovas.filter(x => x.id !== id));
+      await lote.commit();
+    }
+    if (edicao?.id === id) edicao = null;
+    toast("Mensagem excluída");
+  } catch (err) { if (chatId === pedidoId) mostrarAviso($("avisoChat"), "Mensagem não excluída. " + erroTexto(err)); renderChat(); }
+});
+$("chatMsgs").addEventListener("input", e => { if (edicao && e.target.closest(".msg-edicao")) edicao.texto = e.target.value; });
+$("chatMsgs").addEventListener("keydown", e => {
+  if (!e.target.closest(".msg-edicao")) return;
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); edicao = null; renderChat(); }
+  else if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); }
+});
+$("chatMsgs").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!edicao) return;
+  const { id } = edicao, texto = edicao.texto.trim(), m = mensagemPorId(id), pedidoId = chatId;
+  if (!m || !pedidoId) return;
+  if (!texto && !imagemSegura(m.imagem)) { mostrarAviso($("avisoChat"), "A mensagem não pode ficar vazia. Para apagá-la, use Excluir."); return; }
+  if (texto === m.texto) { edicao = null; renderChat(); return; }
+  e.target.querySelectorAll("button, textarea").forEach(x => x.disabled = true);
+  try {
+    if (id === "obs") {
+      await fb.updateDoc(fb.doc(db, COL_PEDIDOS, pedidoId), { observacao: texto, observacaoEditadaEm: fb.serverTimestamp() });
+    } else {
+      const lote = fb.writeBatch(db), editadoEm = fb.serverTimestamp();
+      lote.update(m.ref, { texto, editadoEm });
+      ajustarResumo(lote, pedidoId, chatNovas.map(x => x.id === id ? { ...x, texto, editadoEm } : x));
+      await lote.commit();
+    }
+    if (edicao?.id === id) edicao = null;
+    mostrarAviso($("avisoChat"), "");
+    renderChat();
+  } catch (err) {
+    if (chatId === pedidoId) { mostrarAviso($("avisoChat"), "Mensagem não editada. " + erroTexto(err)); renderChat(); }
+  }
+});
 
 // Imagens terminam de carregar depois do texto: mantém a conversa no fim quando ela já estava lá.
 let descerChat = false;
@@ -803,10 +956,11 @@ $("chatForm").addEventListener("submit", async e => {
     // A mensagem e o resumo mostrado na lista são gravados juntos.
     const base = { texto, autorId: user.uid, autorNome: nomeUsuario(), equipe: isEquipe };
     // Uma mensagem por imagem; o texto vai junto com a primeira.
-    const lote = fb.writeBatch(db);
-    (imagens.length ? imagens : [null]).forEach((imagem, i) => lote.set(fb.doc(colMensagens(id)),
+    // O resumo aponta para a primeira (a que leva o texto), para poder ser corrigido se ela for editada ou excluída.
+    const lote = fb.writeBatch(db), refs = (imagens.length ? imagens : [null]).map(() => fb.doc(colMensagens(id)));
+    (imagens.length ? imagens : [null]).forEach((imagem, i) => lote.set(refs[i],
       { ...base, texto: i ? "" : texto, ...(imagem ? { imagem } : {}), criadoEm: fb.serverTimestamp() }));
-    lote.update(fb.doc(db, COL_PEDIDOS, id), { ultimaMsg: { ...base, ...(imagens.length ? { temImagem: true } : {}), em: fb.serverTimestamp() } });
+    lote.update(fb.doc(db, COL_PEDIDOS, id), { ultimaMsg: { id: refs[0].id, ...base, ...(imagens.length ? { temImagem: true } : {}), em: fb.serverTimestamp() } });
     await lote.commit();
     anexosChat.limpar();
     // Mantém o que a pessoa já começou a digitar enquanto a mensagem era enviada.
@@ -820,7 +974,7 @@ $("chatForm").addEventListener("submit", async e => {
 // recebido nesse intervalo conte como lido. Pode ser chamada mais de uma vez.
 function fecharChat(){
   const id = chatId;
-  pararChat?.(); pararChat = null; chatId = null; chatPedido = null;
+  pararChat?.(); pararChat = null; chatId = null; chatPedido = null; edicao = null;
   anexosChat.limpar();
   if ($("chat").open) $("chat").close();
   if (id) $("lista").querySelector(`.p-abrir[data-id="${id}"]`)?.focus();

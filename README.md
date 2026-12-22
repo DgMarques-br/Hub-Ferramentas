@@ -85,8 +85,9 @@ Solicitação de anúncios com login Google e banco de dados (o mesmo projeto Fi
 - **Quem pede:** informa produto, SKU, etiqueta (Amazon, Mercado Livre, Shopee e Magalu SP/MG, TikTok, Site InPower) e observação; acompanha o andamento dos próprios pedidos. Várias etiquetas no mesmo envio ficam em um só card, com botões para trocar de loja; cada loja tem situação e conversa próprias.
 - **Quem anuncia:** vê todos os pedidos em um checklist em tempo real, marca como concluído ou devolve para pendente.
 - **Catálogo (Mercado Livre):** em vez de um anúncio novo, dá para pedir que o produto seja adicionado ao catálogo de um anúncio existente (informando o link ou o código MLB).
-- **Imagens e links:** imagens podem ir no pedido e no chat (botão, Ctrl + V ou arrastar). Ficam comprimidas dentro do próprio Firestore (até 3 por envio, cerca de 220 KB cada), porque o Storage do Firebase exige plano pago. Links no texto viram clicáveis.
-- **Conversa:** clicar em um pedido abre um chat entre quem pediu e a equipe; a lista mostra a última mensagem e avisa quando há uma nova.
+- **Imagens e links:** imagens podem ir no pedido e no chat (botão, Ctrl + V ou arrastar). Ficam comprimidas dentro do próprio Firestore (até 3 por envio, cerca de 220 KB cada), porque o Storage do Firebase exige plano pago. O pedido tem um campo próprio de *Links de referência* (até 5, um por linha).
+- **Links compactos:** em vez do endereço inteiro, cada link aparece como um atalho curto com a loja e o código do produto (ex.: `Mercado Livre · MLBU1736100682`, `Amazon · B08XYZ1234`); em outros sites, `site › página`. O endereço completo aparece ao passar o mouse.
+- **Conversa:** clicar em um pedido abre um chat entre quem pediu e a equipe; a lista mostra a última mensagem e avisa quando há uma nova. Cada pessoa pode editar (fica marcada como "editada") e excluir as próprias mensagens, inclusive a observação do pedido.
 - **Equipe:** o administrador define quem anuncia em *Gerenciar equipe*, pelo e-mail Google da pessoa.
 - **Configuração obrigatória:** publicar `firestore-pedidos-anuncios.rules` (regras completas do Hub) no Firebase Console, em Firestore Database > Regras. Sem isso, o banco recusa os pedidos.
 
