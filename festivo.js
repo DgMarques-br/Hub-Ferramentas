@@ -397,3 +397,443 @@
     temas: Object.keys(TEMAS)
   };
 })();
+
+(() => {
+  const SS = sessionStorage;
+  const K_ON = 'hubSessaoAtiva', K_POS = 'hubSessaoPos', K_PAGS = 'hubSessaoPaginas', K_ULT = 'hubSessaoUltima', K_FORM = 'hubSessaoForm';
+  const SEQ = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'];
+  const EXCLUIR = /gerador-descricao-ia|index\.html/i;
+  const PADRAO = ['catalogo-busca-sap.html', 'consulta-anatel.html', 'buscador-links.html', 'leitor-planilha-compras.html', 'formatador-anuncios.html', 'pedidos-anuncios.html', 'formatador-imagem.html', 'Dashboard_Marketplaces.html', 'painel-validacao.html'];
+  const PRODUTOS = [
+    { titulo: 'teclado mecanico gamer rgb abnt2 switch blue usb', desc: 'Teclado mecânico com switches de alta durabilidade e iluminação RGB personalizável.\nIdeal para jogos e digitação intensa.', specs: 'Marca: Redragon\nModelo: K552\nConexão: USB\nLayout: ABNT2\nIluminação: RGB', dims: ['4', '45', '15', '0,9 kg'], itens: '- 1 Teclado\n- 1 Manual', ean: '7891234567895', sku: 'NAC013738' },
+    { titulo: 'ssd nvme 1tb m.2 2280 leitura 3500mb/s', desc: 'SSD NVMe de alto desempenho para quem precisa de velocidade.\nCarregamento rápido de sistemas e jogos.', specs: 'Capacidade: 1TB\nInterface: PCIe 3.0 x4 NVMe\nFormato: M.2 2280\nLeitura: 3500 MB/s\nGravação: 3000 MB/s', dims: ['1', '12', '8', '50 g'], itens: '- 1 SSD NVMe\n- 1 Parafuso de fixação', ean: '7899876543210', sku: 'NAC021455' },
+    { titulo: 'mouse sem fio 1600 dpi para pc e notebook', desc: 'Mouse sem fio confortável, com receptor USB nano.\nBateria de longa duração.', specs: 'Conexão: Wireless 2.4 GHz\nDPI: 1600\nBotões: 4\nAlimentação: 1 pilha AA', dims: ['4', '11', '6', '80 g'], itens: '- 1 Mouse\n- 1 Receptor USB\n- 1 Pilha AA', ean: '7894561237890', sku: 'NAC009812' },
+    { titulo: 'monitor led 24 polegadas full hd hdmi 75hz', desc: 'Monitor com painel IPS e bordas finas.\nCores vivas e ótimo ângulo de visão.', specs: 'Tamanho: 24"\nResolução: 1920 x 1080\nTaxa de atualização: 75 Hz\nEntradas: HDMI e VGA', dims: ['45', '60', '18', '3,8 kg'], itens: '- 1 Monitor\n- 1 Base\n- 1 Cabo HDMI\n- 1 Fonte', ean: '7893216549870', sku: 'NAC017003' }
+  ];
+  const BUSCAS = ['Teclado', 'Mouse', 'SSD', 'Monitor', 'Headset', 'Notebook', 'Fonte', 'Cabo HDMI', 'Roteador', 'Webcam'];
+  const root = document.documentElement;
+  let ativo = false, cursor = null, cx = 0, cy = 0, inicio = null, t0 = 0, wake = null;
+
+  class Parou extends Error {}
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const randInt = (a, b) => Math.floor(rand(a, b + 1));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const calmo = () => root.classList.contains('reduced-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sleep = ms => new Promise((res, rej) => setTimeout(() => ativo ? res() : rej(new Parou()), ms));
+  const $ = id => document.getElementById(id);
+  const ehHub = () => !!$('heroSearch');
+  const paginaAtual = () => decodeURIComponent(location.pathname.split('/').pop() || 'index.html');
+
+  function visivel(el) {
+    if (!el || !el.isConnected) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width < 4 || r.height < 4) return false;
+    if (r.bottom < 0 || r.right < 0 || r.top > innerHeight || r.left > innerWidth) return false;
+    const cs = getComputedStyle(el);
+    return cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.05;
+  }
+  const exibido = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const todos = sel => [...document.querySelectorAll(sel)].filter(visivel);
+
+  /* ---------- gatilho (só no Hub) ---------- */
+  let seq = 0;
+  document.addEventListener('keydown', e => {
+    if (ativo || !e.isTrusted || !ehHub()) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) { seq = 0; return; }
+    if (e.key === SEQ[seq]) {
+      if (++seq === SEQ.length) { seq = 0; e.preventDefault(); e.stopPropagation(); comecar(); }
+    } else seq = e.key === SEQ[0] ? 1 : 0;
+  }, true);
+
+  function comecar() {
+    const links = [...document.querySelectorAll('a.card-link.tool[href], a.nav-item[href]')]
+      .filter(a => a.getAttribute('aria-disabled') !== 'true')
+      .map(a => a.getAttribute('href'))
+      .filter(h => /\.html$/i.test(h) && !EXCLUIR.test(h));
+    const lista = [...new Set(links)];
+    SS.setItem(K_PAGS, JSON.stringify(lista.length ? lista : PADRAO));
+    SS.setItem(K_ON, '1');
+    SS.removeItem(K_POS);
+    ativar();
+  }
+
+  /* ---------- ciclo de vida ---------- */
+  function ativar() {
+    if (ativo) return;
+    ativo = true; t0 = Date.now(); inicio = null;
+    root.classList.add('hub-sessao');
+    const st = document.createElement('style');
+    st.id = 'hub-sessao-style';
+    st.textContent = 'html.hub-sessao, html.hub-sessao * { cursor: none !important; }';
+    document.head.appendChild(st);
+    cursor = document.createElement('div');
+    cursor.style.cssText = 'position:fixed;left:0;top:0;width:20px;height:20px;z-index:2147483647;pointer-events:none;will-change:transform;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));';
+    cursor.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20"><path d="M2 1 L2 16 L6 12.5 L8.8 18.5 L11.2 17.4 L8.5 11.5 L13.5 11.5 Z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+    document.body.appendChild(cursor);
+    let pos = null;
+    try { pos = JSON.parse(SS.getItem(K_POS)); } catch (_) {}
+    moverPara(pos ? Math.min(pos[0], innerWidth - 20) : innerWidth / 2, pos ? Math.min(pos[1], innerHeight - 20) : innerHeight / 2, 0);
+
+    addEventListener('mousemove', aoMover, true);
+    addEventListener('mousedown', parar, true);
+    addEventListener('wheel', parar, { capture: true, passive: true });
+    addEventListener('keydown', aoTeclar, true);
+    addEventListener('touchstart', parar, { capture: true, passive: true });
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { wake = w; }).catch(() => {});
+    executar();
+  }
+
+  function aoMover(e) {
+    if (!e.isTrusted || Date.now() - t0 < 700) return;
+    if (!inicio) { inicio = { x: e.clientX, y: e.clientY }; return; }
+    if (Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) > 12) parar();
+  }
+  function aoTeclar(e) { if (e.isTrusted) parar(); }
+
+  function parar(e) {
+    if (!ativo || (e && e.isTrusted === false)) return;
+    ativo = false;
+    [K_ON, K_POS, K_PAGS, K_ULT].forEach(k => SS.removeItem(k));
+    removeEventListener('mousemove', aoMover, true);
+    removeEventListener('mousedown', parar, true);
+    removeEventListener('wheel', parar, true);
+    removeEventListener('keydown', aoTeclar, true);
+    removeEventListener('touchstart', parar, true);
+    root.classList.remove('hub-sessao');
+    const st = $('hub-sessao-style'); if (st) st.remove();
+    if (cursor) { cursor.remove(); cursor = null; }
+    if (wake) { wake.release().catch(() => {}); wake = null; }
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (SS.getItem(K_FORM)) {
+      SS.removeItem(K_FORM);
+      try { if (typeof limparCampos === 'function') limparCampos(); } catch (_) {}
+    }
+  }
+
+  async function executar() {
+    try {
+      await sleep(rand(1400, 2400));
+      const nome = paginaAtual().toLowerCase();
+      const chave = Object.keys(FLUXOS).find(k => nome.startsWith(k.toLowerCase()));
+      await (ehHub() ? fluxoHub : (FLUXOS[chave] || fluxoGenerico))();
+      await sleep(rand(1500, 3500));
+      await sairDaPagina();
+    } catch (e) {
+      if (e instanceof Parou) return;
+      console.warn(e);
+      try { await sleep(2000); await sairDaPagina(); } catch (_) {}
+    }
+  }
+
+  /* ---------- primitivas ---------- */
+  function moverPara(x, y, dur) {
+    if (!cursor) return 0;
+    if (calmo()) dur = 0;
+    cursor.style.transition = dur ? `transform ${dur}ms cubic-bezier(.45,.05,.25,1)` : 'none';
+    cursor.style.transform = `translate(${x}px, ${y}px)`;
+    cx = x; cy = y;
+    return dur;
+  }
+
+  async function irAte(el) {
+    if (!el) return;
+    if (!visivel(el)) {
+      el.scrollIntoView({ block: 'center', behavior: calmo() ? 'auto' : 'smooth' });
+      await sleep(750);
+    }
+    const r = el.getBoundingClientRect();
+    const x = r.left + rand(r.width * 0.3, r.width * 0.7);
+    const y = r.top + rand(r.height * 0.35, r.height * 0.65);
+    const dist = Math.hypot(x - cx, y - cy);
+    await sleep(moverPara(x, y, Math.min(1300, 300 + dist * 0.8)) + 120);
+  }
+
+  function onda() {
+    if (calmo() || !cursor) return;
+    const o = document.createElement('div');
+    o.style.cssText = `position:fixed;left:${cx - 12}px;top:${cy - 12}px;width:24px;height:24px;border-radius:50%;background:rgba(120,120,120,.35);pointer-events:none;z-index:2147483646;`;
+    document.body.appendChild(o);
+    o.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], { duration: 450, easing: 'ease-out' }).onfinish = () => o.remove();
+  }
+
+  async function clicar(el) {
+    if (!el || !exibido(el)) return false;
+    await irAte(el);
+    onda();
+    await sleep(rand(120, 260));
+    el.click();
+    return true;
+  }
+
+  async function digitar(el, texto, eventos = true) {
+    if (!el || !exibido(el) || el.disabled || el.readOnly) return;
+    await irAte(el);
+    onda();
+    el.focus({ preventScroll: true });
+    await sleep(rand(250, 500));
+    for (const ch of texto) {
+      el.value += ch;
+      if (eventos) el.dispatchEvent(new Event('input', { bubbles: true }));
+      await sleep(ch === '\n' ? rand(300, 700) : (Math.random() < 0.06 ? rand(300, 650) : rand(45, 150)));
+    }
+  }
+
+  async function apagar(el, eventos = true, ate = '') {
+    if (!el) return;
+    while (el.value.length > ate.length && el.value.startsWith(ate)) {
+      el.value = el.value.slice(0, -1);
+      if (eventos) el.dispatchEvent(new Event('input', { bubbles: true }));
+      await sleep(rand(25, 70));
+    }
+  }
+
+  async function passear(sel, n) {
+    const alvos = todos(sel || 'a, button, input, select, textarea, label, th, td, h1, h2, h3, li, .card');
+    for (let i = 0; i < n && alvos.length; i++) {
+      await irAte(pick(alvos));
+      await sleep(rand(500, 1800));
+    }
+  }
+
+  function rolaveis() {
+    const se = document.scrollingElement;
+    const lista = [...document.querySelectorAll('div, main, section, ul, table, tbody, aside')].filter(el => {
+      if (el.scrollHeight - el.clientHeight < 40 || !visivel(el)) return false;
+      const oy = getComputedStyle(el).overflowY;
+      return oy === 'auto' || oy === 'scroll';
+    });
+    if (se && se.scrollHeight - se.clientHeight > 40) lista.push(se);
+    return lista;
+  }
+
+  async function rolar(el, vezes = randInt(1, 3)) {
+    const alvo = el || pick(rolaveis());
+    if (!alvo) return;
+    if (alvo !== document.scrollingElement) await irAte(alvo);
+    for (let i = 0; i < vezes; i++) {
+      alvo.scrollBy({ top: Math.random() < 0.25 ? -rand(80, 220) : rand(120, 380), behavior: calmo() ? 'auto' : 'smooth' });
+      await sleep(rand(600, 1300));
+    }
+  }
+
+  /* ---------- navegação ---------- */
+  function paginas() {
+    try { const l = JSON.parse(SS.getItem(K_PAGS)); if (Array.isArray(l) && l.length) return l; } catch (_) {}
+    return PADRAO;
+  }
+  function proximaFerramenta() {
+    const ult = SS.getItem(K_ULT) || '';
+    const l = paginas().filter(p => p !== ult && p !== paginaAtual());
+    return pick(l.length ? l : paginas());
+  }
+  function irPara(href) {
+    SS.setItem(K_POS, JSON.stringify([cx, cy]));
+    location.href = href;
+  }
+  async function sairDaPagina() {
+    if (!ativo) return;
+    SS.setItem(K_ULT, paginaAtual());
+    if (ehHub()) return; // o fluxo do Hub já navega
+    if (Math.random() < 0.6) {
+      const voltar = document.querySelector('a.nav-back');
+      SS.setItem(K_POS, JSON.stringify([cx, cy]));
+      if (voltar && await clicar(voltar)) return;
+      irPara('index.html');
+    } else {
+      irPara(proximaFerramenta());
+    }
+  }
+
+  /* ---------- fluxos ---------- */
+  async function fluxoGenerico() {
+    await passear(null, randInt(2, 4));
+    await rolar();
+    await passear(null, randInt(1, 3));
+    await rolar();
+  }
+
+  async function fluxoHub() {
+    const destino = proximaFerramenta();
+    await passear('a.card-link.tool .card, .nav-item', randInt(2, 4));
+    if (Math.random() < 0.4) await rolar(null, randInt(1, 2));
+    const card = document.querySelector(`a.card-link.tool[href="${destino}"]`);
+    const titulo = card && card.querySelector('.card-title');
+    const busca = $('heroSearch');
+    if (titulo && busca && Math.random() < 0.65) {
+      const palavra = titulo.textContent.trim().split(/\s+/)[0].toLowerCase();
+      await digitar(busca, palavra);
+      await sleep(rand(700, 1400));
+    }
+    SS.setItem(K_ULT, 'index.html');
+    SS.setItem(K_POS, JSON.stringify([cx, cy]));
+    if (card && exibido(card) && await clicar(card)) return;
+    irPara(destino);
+  }
+
+  async function buscarEm(campo, rodadas, depois) {
+    for (let i = 0; i < rodadas; i++) {
+      await digitar(campo, pick(BUSCAS));
+      await sleep(rand(1200, 2200));
+      if (depois) await depois();
+      await apagar(campo);
+      await sleep(rand(600, 1200));
+    }
+  }
+
+  const FLUXOS = {
+    'formatador-anuncios': async () => {
+      const ids = ['tituloOrig', 'descOrig', 'specsOrig', 'itensOrig', 'eanOrig', 'anatelOrig', 'nacOrig'];
+      const track = $('pagesTrack');
+      const naPagina2 = () => track && track.classList.contains('show-page-2');
+      const tab = nome => document.querySelector(`.tab-btn[onclick*="'${nome}'"]`);
+      const vazio = ids.every(id => $(id) && !$(id).value.trim()) && [...document.querySelectorAll('.dim-bloco input')].every(i => !i.value.trim());
+      if (!vazio) {
+        // há um rascunho do usuário: só navega, sem tocar nos campos
+        await clicar(tab('preview')); await rolar($('previewOutput'));
+        await clicar(tab('html'));
+        await clicar($('btnSwitchPage')); await passear('#page2 input, #page2 textarea', 2);
+        if (naPagina2()) await clicar($('btnSwitchPage'));
+        return;
+      }
+      SS.setItem(K_FORM, '1');
+      const p = pick(PRODUTOS);
+      if (naPagina2()) await clicar($('btnSwitchPage'));
+      await digitar($('tituloOrig'), p.titulo);
+      await sleep(rand(600, 1200));
+      await digitar($('descOrig'), p.desc);
+      await sleep(rand(500, 1000));
+      await digitar($('specsOrig'), p.specs);
+      await sleep(rand(800, 1500));
+      await clicar(tab('preview'));
+      await rolar($('previewOutput'), randInt(1, 2));
+      await sleep(rand(1000, 2000));
+      await clicar($('btnSwitchPage'));
+      await sleep(900);
+      const bloco = document.querySelector('#containerDims .dim-bloco');
+      if (bloco) {
+        const campos = ['.dim-altura', '.dim-comprimento', '.dim-largura', '.dim-peso'];
+        for (let i = 0; i < campos.length; i++) { await digitar(bloco.querySelector(campos[i]), p.dims[i]); await sleep(rand(250, 600)); }
+      }
+      await digitar($('itensOrig'), p.itens);
+      await sleep(rand(400, 900));
+      await digitar($('eanOrig'), p.ean);
+      await digitar($('nacOrig'), p.sku);
+      await sleep(rand(800, 1500));
+      await clicar(document.querySelector('button[onclick^="processarHTML"]'));
+      await sleep(rand(1200, 2000));
+      await clicar(tab('html'));
+      await rolar($('htmlOutput'), randInt(1, 2));
+      await clicar(tab('preview'));
+      await rolar($('previewOutput'), randInt(1, 3));
+      await sleep(rand(2000, 4000));
+      await irAte(document.querySelector('button[onclick^="copiarTexto"]'));
+      await sleep(rand(800, 1500));
+      await clicar(document.querySelector('button[onclick^="limparCampos"]'));
+      SS.removeItem(K_FORM);
+      await sleep(rand(800, 1500));
+      await clicar(tab('html'));
+    },
+
+    'catalogo-busca-sap': async () => {
+      const campo = $('searchInput');
+      await buscarEm(campo, randInt(1, 2), async () => {
+        await passear('#results tbody tr, tbody tr', randInt(2, 4));
+        await rolar(null, randInt(1, 2));
+        if (Math.random() < 0.5) {
+          const seg = todos('.seg-btn[data-src]');
+          if (seg.length) { await clicar(pick(seg)); await sleep(rand(900, 1600)); await clicar(document.querySelector('.seg-btn[data-src="todas"]')); }
+        }
+      });
+    },
+
+    'consulta-anatel': async () => {
+      const campo = $('q');
+      if (!exibido(campo)) return fluxoGenerico();
+      await buscarEm(campo, randInt(1, 2), async () => {
+        const linhas = todos('#tbody tr[data-pos]').slice(0, 10);
+        if (linhas.length) {
+          await passear('#tbody tr[data-pos]', randInt(1, 3));
+          await clicar(pick(linhas));
+          await sleep(rand(1500, 2500));
+          await passear('#drawer dd, #drawer dt, #drawer td, #drawer h2, #drawer h3', randInt(1, 3));
+          if (Math.random() < 0.5) { await clicar($('dwNext')); await sleep(rand(1200, 2000)); }
+          await clicar($('dwClose'));
+        } else await rolar();
+      });
+    },
+
+    'buscador-links': async () => {
+      const campo = $('termo');
+      for (let i = 0; i < randInt(1, 2); i++) {
+        await digitar(campo, pick(['NAC0' + randInt(10000, 29999), pick(BUSCAS)]), false);
+        await sleep(rand(600, 1200));
+        await irAte($('btn'));
+        await sleep(rand(800, 1500));
+        await apagar(campo, false);
+        await sleep(rand(500, 900));
+      }
+      await passear('.filter-btn, .card, .btn-region', randInt(1, 3));
+      await rolar();
+    },
+
+    'leitor-planilha-compras': async () => {
+      const campo = $('busca');
+      if (exibido(campo)) {
+        await buscarEm(campo, randInt(1, 2), async () => { await passear('li, tr, .card', randInt(2, 4)); await rolar(); });
+      } else await fluxoGenerico();
+    },
+
+    'pedidos-anuncios': async () => {
+      const campo = $('busca');
+      if (!exibido(campo)) return fluxoGenerico();
+      const st = todos('button[data-st]');
+      const ativoSt = document.querySelector('button[data-st].active, button[data-st][aria-pressed="true"]') || document.querySelector('button[data-st="todos"]');
+      if (st.length) { await clicar(pick(st)); await sleep(rand(1000, 2000)); await passear('.p-abrir, .card, li', randInt(1, 3)); await clicar(ativoSt); }
+      await buscarEm(campo, 1, async () => { await passear('.p-abrir, .card, li', randInt(1, 3)); });
+      await rolar();
+    },
+
+    'formatador-imagem': async () => {
+      await passear('#dropZone, input[type="range"], .btn-move, .input-color', randInt(2, 4));
+      const nome = $('inpNomeArquivo');
+      if (exibido(nome) && !nome.value) {
+        await digitar(nome, 'Produto_' + pick(['Teclado', 'Mouse', 'SSD', 'Monitor']) + '_Fotos', false);
+        await sleep(rand(1000, 2000));
+        await apagar(nome, false);
+      }
+      await rolar();
+    },
+
+    'painel-validacao': async () => {
+      await passear('h1, h2, h3, td, th, li, .card, .stat', randInt(3, 5));
+      await rolar();
+      await passear('h2, h3, td, li, .card', randInt(1, 3));
+    },
+
+    'Dashboard_Marketplaces': async () => {
+      const navs = todos('.nav-item[onclick^="switchView"]');
+      const navInicial = document.querySelector('.nav-item.active[onclick^="switchView"]');
+      const ufs = todos('.btn-uf');
+      const ufInicial = document.querySelector('.btn-uf.active');
+      await passear('.card, .kpi, h2, h3, td', randInt(2, 3));
+      if (ufs.length) { await clicar(pick(ufs)); await sleep(rand(1500, 2500)); await rolar(); await clicar(ufInicial); }
+      if (navs.length > 1) {
+        await clicar(pick(navs.filter(n => n !== navInicial)));
+        await sleep(rand(1200, 2000));
+        const busca = $('inputBusca');
+        if (exibido(busca) && visivel(busca) && !busca.value) await buscarEm(busca, 1, () => passear('td, tr', randInt(1, 3)));
+        await rolar();
+        await clicar(navInicial);
+      }
+      await rolar();
+    }
+  };
+
+  /* ---------- retomada ao carregar cada página ---------- */
+  if (SS.getItem(K_ON) === '1') {
+    const iniciar = () => setTimeout(ativar, 300);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+    else iniciar();
+  }
+})();
