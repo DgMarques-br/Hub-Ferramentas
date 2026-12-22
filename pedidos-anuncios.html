@@ -211,24 +211,84 @@
   .chat-info{ flex:1; min-width:0; }
   .chat-info h2{ font-family:var(--sans); font-size:19px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; max-height:5.4em; overflow:auto; }
   .chat-fechar{ width:40px; height:40px; padding:0; font-size:20px; line-height:1; flex:0 0 auto; }
-  .chat-msgs{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:16px; padding:24px; background:var(--bg); margin:0; list-style:none; }
-  .msg{ max-width:min(80%,56ch); align-self:flex-start; }
-  .msg:first-child{ margin-top:auto; }
-  .msg-quem{ font-size:12px; color:var(--ink-soft); margin:0 0 5px; }
-  .msg-quem b{ color:var(--ink); }
-  .msg.equipe .msg-quem b{ color:var(--teal); }
-  .msg-texto{ background:var(--paper); border:1px solid var(--line); border-radius:4px 16px 16px 16px; padding:10px 14px; font-size:14.5px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; width:fit-content; }
-  .msg.equipe .msg-texto{ background:var(--teal-wash); border-color:transparent; }
+  /* Estilo de aplicativo de mensagens: papel de parede, balões com ponta, hora dentro do balão. */
+  .chat{ --wa-fundo:#EFEAE2; --wa-minha:#D9FDD3; --wa-outra:#FFFFFF; --wa-texto:#111B21; --wa-meta:#667781; --wa-barra:#F0F2F5; --wa-campo:#FFFFFF;
+    --wa-verde:#00A884; --wa-link:#027EB5; --wa-dia:#FFFFFF; --wa-sombra:0 1px .5px rgba(11,20,26,.13);
+    --wa-traco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%23000' stroke-opacity='.06' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='22' cy='24' r='9'/%3E%3Cpath d='M70 14l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z'/%3E%3Crect x='118' y='18' width='22' height='16' rx='4'/%3E%3Cpath d='M124 18v-4h10v4M14 92q12-14 24 0t24 0'/%3E%3Cpath d='M100 80h26l-4 22h-18z'/%3E%3Ccircle cx='106' cy='108' r='2.5'/%3E%3Ccircle cx='120' cy='108' r='2.5'/%3E%3Cpath d='M30 130l12-12 12 12-12 12zM84 132c0-8 14-8 14 0s-14 14-14 14-14-6-14-14 14-8 14 0M140 136l8-8m-8 0l8 8'/%3E%3C/svg%3E"); }
+  :root[data-theme="dark"] .chat{ --wa-fundo:#0B141A; --wa-minha:#005C4B; --wa-outra:#202C33; --wa-texto:#E9EDEF; --wa-meta:rgba(233,237,239,.62);
+    --wa-barra:#202C33; --wa-campo:#2A3942; --wa-verde:#00A884; --wa-link:#53BDEB; --wa-dia:#182229; --wa-sombra:0 1px .5px rgba(0,0,0,.3);
+    --wa-traco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%23fff' stroke-opacity='.045' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='22' cy='24' r='9'/%3E%3Cpath d='M70 14l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z'/%3E%3Crect x='118' y='18' width='22' height='16' rx='4'/%3E%3Cpath d='M124 18v-4h10v4M14 92q12-14 24 0t24 0'/%3E%3Cpath d='M100 80h26l-4 22h-18z'/%3E%3Ccircle cx='106' cy='108' r='2.5'/%3E%3Ccircle cx='120' cy='108' r='2.5'/%3E%3Cpath d='M30 130l12-12 12 12-12 12zM84 132c0-8 14-8 14 0s-14 14-14 14-14-6-14-14 14-8 14 0M140 136l8-8m-8 0l8 8'/%3E%3C/svg%3E"); }
+  .chat .chat-topo{ background:var(--wa-barra); border-bottom:none; padding:14px 18px; align-items:center; }
+  .chat .chat-topo .marca{ width:42px; height:42px; border-radius:50%; }
+  .chat .chat-info h2{ font-size:16.5px; }
+  .chat .chat-fechar{ border:none; background:none; border-radius:50%; color:var(--ink-soft); }
+  .chat .chat-fechar:hover{ background:rgba(127,127,127,.15); }
+  .chat-msgs{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:2px; padding:14px 6% 18px; margin:0; list-style:none;
+    background:var(--wa-traco) repeat, var(--wa-fundo); background-size:160px 160px, auto; color:var(--wa-texto); }
+  .chat-msgs > :first-child{ margin-top:auto; }
+  .chat-dia{ align-self:center; margin:10px 0 8px; padding:5px 12px; border-radius:8px; background:var(--wa-dia); color:var(--wa-meta); font-size:12.5px; box-shadow:var(--wa-sombra); text-transform:uppercase; letter-spacing:.02em; }
+  .msg{ position:relative; max-width:min(78%,60ch); align-self:flex-start; }
+  .msg.inicio{ margin-top:8px; }
   .msg.minha{ align-self:flex-end; }
-  .msg.minha .msg-quem{ text-align:right; }
-  .msg.minha .msg-texto{ margin-left:auto; background:var(--acc); border-color:transparent; color:var(--paper); border-radius:16px 4px 16px 16px; }
-  .chat-vazio{ margin:auto; text-align:center; color:var(--ink-soft); font-size:14.5px; line-height:1.5; max-width:36ch; }
-  .chat-form{ padding:16px 24px 18px; border-top:1px solid var(--line); }
-  .chat-linha{ display:flex; gap:10px; align-items:flex-end; }
-  .chat-form textarea.entrada{ min-height:48px; max-height:160px; resize:none; field-sizing:content; }
-  .chat-form .btn-acao{ height:48px; border-radius:12px; }
-  .chat-form .dica{ margin-top:8px; }
-  .chat-form .aviso{ margin-bottom:12px; }
+  .msg-bolha{ position:relative; background:var(--wa-outra); color:var(--wa-texto); border-radius:8px; padding:6px 8px 7px 9px; box-shadow:var(--wa-sombra); width:fit-content; max-width:100%; min-width:72px; }
+  .msg.minha .msg-bolha{ background:var(--wa-minha); margin-left:auto; }
+  /* Ponta do balão, só na primeira mensagem de uma sequência da mesma pessoa */
+  .msg.inicio .msg-bolha::before{ content:""; position:absolute; top:0; left:-8px; width:8px; height:13px; background:var(--wa-outra); clip-path:polygon(0 0,100% 0,100% 100%); }
+  .msg.inicio:not(.minha) .msg-bolha{ border-top-left-radius:0; }
+  .msg.minha.inicio .msg-bolha{ border-top-right-radius:0; }
+  .msg.minha.inicio .msg-bolha::before{ left:auto; right:-8px; background:var(--wa-minha); clip-path:polygon(0 0,100% 0,0 100%); }
+  .msg-quem{ font-size:12.5px; font-weight:700; margin:0 0 2px; color:#C4532D; padding-right:22px; }
+  .msg.equipe .msg-quem{ color:var(--wa-verde); }
+  .msg-quem small{ font-weight:400; color:var(--wa-meta); font-size:11.5px; }
+  .msg-texto{ font-size:14.2px; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; }
+  /* Hora e confirmação flutuam no canto inferior direito, como no aplicativo */
+  .msg-hora{ float:right; position:relative; top:7px; margin:0 0 0 12px; font-size:11px; line-height:15px; color:var(--wa-meta); white-space:nowrap; user-select:none; display:inline-flex; gap:3px; align-items:center; }
+  .msg-hora svg{ width:16px; height:11px; fill:none; stroke:var(--wa-link); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .msg-hora .enviando{ stroke:var(--wa-meta); width:12px; height:12px; }
+  .msg-editada{ font-style:italic; }
+  .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .msg-bolha:has(.msg-img){ width:min(340px,100%); }
+  .msg-img{ display:block; width:calc(100% + 11px); height:auto; max-height:340px; object-fit:cover; border-radius:6px; cursor:zoom-in; margin:-3px -5px 0 -6px; }
+  .msg-img + .msg-texto{ margin-top:6px; }
+  .msg-bolha.so-img{ padding:3px; }
+  .msg-bolha.so-img .msg-img{ margin:0; width:100%; }
+  .msg-bolha.so-img .msg-quem{ padding:3px 6px 2px; }
+  .msg-bolha.so-img .msg-hora{ position:absolute; right:8px; bottom:7px; top:auto; float:none; margin:0; color:#fff; padding:2px 6px; border-radius:10px; background:rgba(11,20,26,.45); }
+  .msg-bolha.so-img .msg-hora svg{ stroke:#fff; }
+  .chat-msgs .texto-link{ background:rgba(127,127,127,.14); color:var(--wa-link); }
+  /* Menu da mensagem (⌄): Editar e Excluir */
+  .msg-seta{ position:absolute; top:3px; right:3px; z-index:2; width:24px; height:22px; border:none; border-radius:0 6px 0 12px; padding:0; cursor:pointer; color:var(--wa-meta);
+    background:linear-gradient(to left bottom, var(--wa-minha) 55%, transparent); opacity:0; transition:opacity .15s; display:grid; place-items:center; }
+  .msg-seta svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .msg-bolha.so-img .msg-seta{ background:linear-gradient(to left bottom, rgba(11,20,26,.5), transparent); color:#fff; }
+  .msg:hover .msg-seta, .msg:focus-within .msg-seta, .msg.menu-on .msg-seta{ opacity:1; }
+  @media (hover:none){ .msg-seta{ opacity:1; } .msg-bolha:not(.so-img):has(.msg-seta){ padding-right:30px; } }
+  .msg-acoes{ display:none; position:absolute; top:28px; right:0; z-index:5; min-width:150px; flex-direction:column; padding:6px 0; border-radius:10px;
+    background:var(--wa-campo); box-shadow:0 4px 18px rgba(11,20,26,.22); }
+  .msg.menu-on .msg-acoes{ display:flex; }
+  .msg-acoes button{ border:none; background:none; text-align:left; padding:9px 18px; font:inherit; font-size:14px; color:var(--wa-texto); cursor:pointer; }
+  .msg-acoes button:hover, .msg-acoes button:focus-visible{ background:rgba(127,127,127,.14); outline:none; }
+  .msg-acoes .danger{ color:#EA4335; }
+  .msg-edicao{ display:flex; flex-direction:column; gap:8px; min-width:min(420px,66vw); }
+  .msg-edicao textarea.entrada{ min-height:64px; resize:vertical; field-sizing:content; max-height:240px; background:var(--wa-campo); color:var(--wa-texto); border-radius:8px; }
+  .msg-edicao div{ display:flex; gap:8px; justify-content:flex-end; }
+  .msg-edicao .btn{ padding:7px 14px; border-radius:18px; font-size:13px; }
+  .msg-edicao .btn-acao{ background:var(--wa-verde); border-color:var(--wa-verde); color:#fff; }
+  .chat-vazio{ margin:auto; text-align:center; color:var(--wa-meta); font-size:13.5px; line-height:1.5; max-width:40ch; background:var(--wa-dia); padding:10px 16px; border-radius:8px; box-shadow:var(--wa-sombra); }
+  /* Barra de digitação */
+  .chat-form{ padding:10px 16px 12px; background:var(--wa-barra); }
+  .chat-linha{ display:flex; gap:8px; align-items:flex-end; }
+  .chat-form textarea.entrada{ min-height:44px; max-height:150px; resize:none; field-sizing:content; border:none; border-radius:22px; padding:11px 16px; background:var(--wa-campo); color:var(--wa-texto); font-size:15px; }
+  .chat-form textarea.entrada:focus{ outline:none; box-shadow:none; }
+  .chat-linha .anexar{ width:44px; height:44px; padding:0; border:none; border-radius:50%; justify-content:center; color:var(--wa-meta); background:none; flex:0 0 auto; }
+  .chat-linha .anexar:hover{ background:rgba(127,127,127,.15); color:var(--wa-texto); }
+  .chat-linha .anexar svg{ width:22px; height:22px; }
+  .chat-form .enviar{ width:44px; height:44px; padding:0; border:none; border-radius:50%; background:var(--wa-verde); color:#fff; display:grid; place-items:center; flex:0 0 auto; cursor:pointer; transition:filter .15s; }
+  .chat-form .enviar:hover{ filter:brightness(1.08); }
+  .chat-form .enviar:disabled{ opacity:.6; cursor:default; }
+  .chat-form .enviar svg{ width:20px; height:20px; fill:currentColor; margin-left:2px; }
+  .chat-form .anexos{ margin:0 0 10px 52px; }
+  .chat-form .aviso{ margin-bottom:10px; }
 
   /* ---------- Tipo de pedido, anexos e imagens ---------- */
   .tipo-seg{ display:flex; width:100%; margin-top:16px; }
@@ -245,19 +305,9 @@
   .texto-link span{ overflow:hidden; text-overflow:ellipsis; min-width:0; }
   .texto-link svg{ width:12px; height:12px; flex:0 0 auto; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
   .texto-link:hover span{ text-decoration:underline; text-underline-offset:2px; }
-  .msg.minha .texto-link{ background:rgba(255,255,255,.2); color:var(--paper); }
   .links{ display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; margin:8px 0 0; font-size:13.5px; position:relative; z-index:1; width:fit-content; max-width:100%; }
   .links b{ font-weight:700; color:var(--ink-soft); }
   .chat-info .links{ margin-top:10px; }
-  /* Editar e excluir mensagens próprias */
-  .msg-acoes{ display:flex; gap:12px; justify-content:flex-end; margin-top:4px; opacity:0; transition:opacity .15s; }
-  .msg:hover .msg-acoes, .msg:focus-within .msg-acoes{ opacity:1; }
-  @media (hover:none){ .msg-acoes{ opacity:1; } }
-  .msg-acoes .btn-link{ font-size:12px; padding:2px 0; }
-  .msg-editada{ font-style:italic; }
-  .msg-edicao{ display:flex; flex-direction:column; gap:8px; min-width:min(420px,70vw); }
-  .msg-edicao textarea.entrada{ min-height:70px; resize:vertical; field-sizing:content; max-height:240px; }
-  .msg-edicao div{ display:flex; gap:8px; justify-content:flex-end; }
   .anexar{ display:inline-flex; align-items:center; gap:7px; border:1px dashed var(--line); background:none; border-radius:10px; padding:8px 12px; font-size:13px; font-weight:700; color:var(--ink-soft); cursor:pointer; transition:var(--tr); }
   .anexar:hover{ border-color:var(--acc); color:var(--acc); }
   .anexar svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
@@ -267,11 +317,6 @@
   .anexo img{ width:100%; height:100%; object-fit:cover; display:block; }
   .anexo button{ position:absolute; top:4px; right:4px; width:24px; height:24px; border-radius:50%; border:none; background:rgba(10,15,13,.75); color:#fff; font-size:15px; line-height:1; cursor:pointer; display:grid; place-items:center; }
   .solta{ outline:2px dashed var(--acc); outline-offset:4px; }
-  .chat-form .anexos{ margin:0 0 10px; }
-  .chat-linha .anexar{ height:48px; padding:0 14px; }
-  .msg-img{ display:block; max-width:min(320px,100%); max-height:320px; border-radius:12px; border:1px solid var(--line); cursor:zoom-in; background:var(--paper); }
-  .msg-img + .msg-texto, .msg-texto + .msg-img{ margin-top:6px; }
-  .msg.minha .msg-img{ margin-left:auto; }
   .visor{ padding:0; border:none; background:none; box-shadow:none; width:auto; max-width:94vw; max-height:94vh; overflow:visible; }
   .visor img{ display:block; max-width:94vw; max-height:88vh; border-radius:12px; background:#fff; }
   .visor::backdrop{ background:rgba(0,0,0,.8); }
@@ -416,10 +461,9 @@
     <div class="chat-linha">
       <button class="anexar" type="button" id="chatAnexar" aria-label="Adicionar imagem" title="Adicionar imagem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg></button>
       <input type="file" id="chatArquivos" accept="image/*" multiple hidden>
-      <textarea class="entrada" id="chatTexto" rows="1" maxlength="1000" placeholder="Escreva uma mensagem" aria-label="Mensagem"></textarea>
-      <button class="btn btn-acao" id="chatEnviar" type="submit">Enviar</button>
+      <textarea class="entrada" id="chatTexto" rows="1" maxlength="1000" placeholder="Mensagem" aria-label="Mensagem (Enter envia, Shift + Enter pula linha; cole ou arraste imagens)" title="Enter envia · Shift + Enter pula linha · cole ou arraste imagens"></textarea>
+      <button class="enviar" id="chatEnviar" type="submit" aria-label="Enviar" title="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg></button>
     </div>
-    <p class="dica">Enter envia. Shift + Enter pula linha. Cole ou arraste imagens aqui.</p>
   </form>
 </dialog>
 
@@ -823,7 +867,7 @@ function marcarVisto(p){
 }
 
 function abrirChat(p){
-  chatId = p.id; chatPedido = p; chatNovas = null; edicao = null;
+  chatId = p.id; chatPedido = p; chatNovas = null; edicao = null; menuMsg = null;
   $("chatTexto").value = rascunhos[p.id] || ""; mostrarAviso($("avisoChat"), "");
   marcarVisto(p); renderChat(); render();
   $("chat").showModal(); $("chatTexto").focus();
@@ -834,6 +878,14 @@ function abrirChat(p){
   }, err => { chatNovas = []; renderChat(); mostrarAviso($("avisoChat"), erroTexto(err)); });
 }
 
+// Datas da conversa no fuso de São Paulo: separador por dia ("Hoje", "Ontem", 17/12/2026) e hora no balão.
+const FUSO = { timeZone: "America/Sao_Paulo" };
+const diaDe = ts => ts?.toDate ? ts.toDate().toLocaleDateString("pt-BR", FUSO) : "";
+const horaDe = ts => ts?.toDate ? ts.toDate().toLocaleTimeString("pt-BR", { ...FUSO, hour: "2-digit", minute: "2-digit" }) : "";
+function rotuloDia(ts){
+  const d = diaDe(ts), hoje = new Date().toLocaleDateString("pt-BR", FUSO), ontem = new Date(Date.now() - 864e5).toLocaleDateString("pt-BR", FUSO);
+  return d === hoje ? "Hoje" : d === ontem ? "Ontem" : d;
+}
 function renderChat(){
   const p = chatPedido, lista = $("chatMsgs");
   $("chatMarca").innerHTML = htmlMarca(ETIQUETAS.find(e => e.id === p.etiqueta)?.canal);
@@ -847,15 +899,25 @@ function renderChat(){
   if (edicao && !msgs.some(m => m.id === edicao.id)) edicao = null; // apagada enquanto era editada
   // Só desce sozinho se a pessoa já estava no fim, para não atrapalhar quem relê mensagens antigas.
   const noFim = lista.scrollHeight - lista.scrollTop - lista.clientHeight < 80, antes = lista.childElementCount, topo = lista.scrollTop;
-  lista.innerHTML = msgs.map(m => {
+  lista.innerHTML = msgs.map((m, i) => {
     const minha = m.autorId === user.uid, editando = edicao?.id === m.id && minha;
     const podeMexer = minha && m.id && !m.pendente && !editando;
-    return `<li class="msg ${m.equipe ? "equipe" : ""} ${minha ? "minha" : ""}" ${m.id ? `data-msg="${esc(m.id)}"` : ""}><p class="msg-quem">${htmlQuem(m)}</p>${
-      imagemSegura(m.imagem) ? `<img class="msg-img" src="${m.imagem}" alt="Imagem enviada por ${esc(m.autorNome)}">` : ""}${
+    const ant = msgs[i - 1], dia = diaDe(m.em), novoDia = dia && dia !== diaDe(ant?.em);
+    // Sequência da mesma pessoa no mesmo dia: só a primeira mostra o nome e a ponta do balão.
+    const inicio = !ant || novoDia || ant.autorId !== m.autorId || !!ant.equipe !== !!m.equipe;
+    const img = imagemSegura(m.imagem), soImg = img && !m.texto && !editando;
+    const hora = `<span class="msg-hora">${m.editadoEm || m.editada ? `<span class="msg-editada">editada</span>` : ""}${horaDe(m.em)}${
+      minha ? (m.pendente ? `<svg class="enviando" viewBox="0 0 24 24" aria-label="enviando"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`
+        : `<svg viewBox="0 0 18 12" aria-label="enviada"><path d="M1 6.5l3.2 3.2L11 2.5M7.6 9.7 14.8 2.5"/></svg>`) : ""}</span>`;
+    return `${novoDia ? `<li class="chat-dia" role="separator">${rotuloDia(m.em)}</li>` : ""}<li class="msg ${m.equipe ? "equipe" : ""} ${minha ? "minha" : ""} ${inicio ? "inicio" : ""} ${menuMsg === m.id && podeMexer ? "menu-on" : ""}" ${m.id ? `data-msg="${esc(m.id)}"` : ""}>
+      <div class="msg-bolha ${soImg ? "so-img" : ""}">${
+      minha ? `<span class="sr">Você:</span>` : inicio ? `<p class="msg-quem">${esc(m.autorNome)}${m.equipe ? ` <small>· equipe</small>` : ""}</p>` : `<span class="sr">${esc(m.autorNome)}:</span>`}${
+      podeMexer ? `<button class="msg-seta" type="button" data-msg-act="menu" aria-label="Opções da mensagem" aria-expanded="${menuMsg === m.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="msg-acoes">${m.texto ? `<button type="button" data-msg-act="editar">Editar</button>` : ""}<button class="danger" type="button" data-msg-act="excluir">Excluir</button></div>` : ""}${
+      img ? `<img class="msg-img" src="${m.imagem}" alt="Imagem enviada por ${esc(m.autorNome)}">` : ""}${
       editando ? `<form class="msg-edicao"><textarea class="entrada" maxlength="1000" aria-label="Editar mensagem">${esc(edicao.texto)}</textarea>
         <div><button class="btn" type="button" data-msg-act="cancelar">Cancelar</button><button class="btn btn-acao" type="submit">Salvar</button></div></form>`
-      : m.texto ? `<div class="msg-texto">${textoRico(m.texto)}</div>` : ""}${
-      podeMexer ? `<div class="msg-acoes">${m.texto ? `<button class="btn-link" type="button" data-msg-act="editar">Editar</button>` : ""}<button class="btn-link danger" type="button" data-msg-act="excluir">Excluir</button></div>` : ""}</li>`;
+      : m.texto ? `<div class="msg-texto">${textoRico(m.texto)}${hora}</div>` : hora}</div></li>`;
   }).join("")
     || `<li class="chat-vazio">${chatNovas ? (visao === "equipe" ? "Nenhuma mensagem ainda. Escreva para quem fez o pedido." : "Nenhuma mensagem ainda. Escreva para a equipe de cadastro.") : "Carregando conversa…"}</li>`;
   const novoCampo = lista.querySelector(".msg-edicao textarea");
@@ -866,6 +928,7 @@ function renderChat(){
 
 /* ---------- Editar e excluir mensagens ---------- */
 let edicao = null; // { id, texto } da mensagem sendo editada
+let menuMsg = null; // id da mensagem com o menu (⌄) aberto
 const mensagemPorId = id => [...mensagensIniciais(chatPedido), ...(chatNovas || [])].find(m => m.id === id);
 
 // Resumo mostrado na lista: a última mensagem real da conversa (num envio com imagens, a que leva o texto).
@@ -890,6 +953,8 @@ $("chatMsgs").addEventListener("click", async e => {
   const id = b.closest("[data-msg]")?.dataset.msg, m = id && mensagemPorId(id), pedidoId = chatId;
   if (!m || !pedidoId) return;
   const act = b.dataset.msgAct;
+  if (act === "menu") { menuMsg = menuMsg === id ? null : id; renderChat(); if (menuMsg) $("chatMsgs").querySelector(".menu-on .msg-acoes button")?.focus(); return; }
+  menuMsg = null;
   if (act === "editar") { edicao = { id, texto: m.texto || "" }; renderChat(); const c = $("chatMsgs").querySelector(".msg-edicao textarea"); c?.focus(); c?.setSelectionRange(c.value.length, c.value.length); return; }
   if (act === "cancelar") { edicao = null; renderChat(); return; }
   if (act !== "excluir" || !confirm("Excluir esta mensagem? Ela some para todos da conversa.")) return;
@@ -938,6 +1003,10 @@ $("chatMsgs").addEventListener("submit", async e => {
   }
 });
 
+$("chat").addEventListener("click", e => { if (menuMsg && !e.target.closest(".msg-seta, .msg-acoes")) { menuMsg = null; renderChat(); } });
+$("chat").addEventListener("keydown", e => {
+  if (e.key === "Escape" && menuMsg) { e.preventDefault(); const id = menuMsg; menuMsg = null; renderChat(); $("chatMsgs").querySelector(`[data-msg="${CSS.escape(id)}"] .msg-seta`)?.focus(); }
+});
 // Imagens terminam de carregar depois do texto: mantém a conversa no fim quando ela já estava lá.
 let descerChat = false;
 $("chatMsgs").addEventListener("load", () => { if (descerChat) $("chatMsgs").scrollTop = $("chatMsgs").scrollHeight; }, true);
@@ -974,7 +1043,7 @@ $("chatForm").addEventListener("submit", async e => {
 // recebido nesse intervalo conte como lido. Pode ser chamada mais de uma vez.
 function fecharChat(){
   const id = chatId;
-  pararChat?.(); pararChat = null; chatId = null; chatPedido = null; edicao = null;
+  pararChat?.(); pararChat = null; chatId = null; chatPedido = null; edicao = null; menuMsg = null;
   anexosChat.limpar();
   if ($("chat").open) $("chat").close();
   if (id) $("lista").querySelector(`.p-abrir[data-id="${id}"]`)?.focus();
