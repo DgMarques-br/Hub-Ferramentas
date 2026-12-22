@@ -87,13 +87,18 @@ html.reduced-motion *, html.reduced-motion *::before, html.reduced-motion *::aft
 
 /* Coluna principal */
 .col{margin-left:230px;flex:1;display:flex;flex-direction:column;min-width:0;min-height:100vh;position:relative; z-index:1; overflow-x:clip;}
+/* Brilho de fundo: camada fixa do tamanho da tela (sem background-attachment:fixed,
+   que forçava repintar a página inteira a cada quadro do scroll). Só a opacidade
+   anima, executada pela GPU. */
 .col::before {
-  content: ""; position: absolute; inset: 0;
+  content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 230px;
   background: radial-gradient(800px 400px at 90% -10%,var(--glow1),transparent 75%),
               radial-gradient(600px 300px at 50% 10%,var(--glow2),transparent 70%);
-  background-repeat: no-repeat; background-attachment: fixed; z-index: -1; pointer-events: none;
+  background-repeat: no-repeat; z-index: -1; pointer-events: none;
+  will-change: opacity;
   animation: ambientGlow 8s ease-in-out infinite alternate;
 }
+@media (max-width:980px){ .col::before { left: 0; } }
 .topbar{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:12px 28px;position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 75%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px); border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent);}
 .topbar-actions{display:flex;align-items:center;gap:10px}
 .btn-sm{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--paper);color:var(--ink);padding:8px 14px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;position:relative;transition:all 0.4s var(--spring); border: 1px solid var(--line); box-shadow: 0 2px 4px rgba(0,0,0,0.02);}
@@ -208,10 +213,18 @@ h1{font-family:var(--serif);font-size:46px;line-height:1.05;margin:0 0 14px;lett
 .tool[data-accent="rose"]{--acc:var(--rose);--acc-wash:var(--rose-wash)}
 .tool[data-accent="cyan"]{--acc:var(--cyan);--acc-wash:var(--cyan-wash)}
 
-.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 22px 18px;height:100%;display:flex;flex-direction:column;pointer-events: none; transition: all 0.5s var(--spring); box-shadow: 0 8px 16px -8px rgba(0,0,0,0.05);}
-.card-link:hover .card{transform:translateZ(30px) translateY(-8px) scale(1.03) rotateX(2deg) rotateY(-2deg); box-shadow: -10px 25px 35px -10px color-mix(in srgb, var(--acc) 35%, transparent); border-color:var(--acc);}
-.card-link:active .card{transform:scale(0.95) translateY(4px); box-shadow: 0 4px 8px rgba(0,0,0,0.08); border-color:var(--acc);}
+/* Só transform/opacity animam (GPU). A sombra colorida do hover fica pronta num
+   pseudo-elemento e apenas aparece via opacity, em vez de repintar o box-shadow. */
+.card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 22px 18px;height:100%;display:flex;flex-direction:column;pointer-events: none; transition: transform 0.5s var(--spring), border-color 0.3s ease, background-color 0.5s ease; box-shadow: 0 8px 16px -8px rgba(0,0,0,0.05); will-change: transform;}
+.card::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;box-shadow: -10px 25px 35px -10px color-mix(in srgb, var(--acc) 35%, transparent);opacity:0;transition:opacity 0.4s ease;}
+.card-link:hover .card{transform:translateZ(30px) translateY(-8px) scale(1.03) rotateX(2deg) rotateY(-2deg); border-color:var(--acc);}
+.card-link:hover .card::after{opacity:1;}
+.card-link:active .card{transform:scale(0.95) translateY(4px); border-color:var(--acc);}
+.card-link:active .card::after{opacity:0;}
+/* Durante o scroll, o cursor não dispara hovers nos cards (evita animações em cadeia) */
+html.is-scrolling .hub-grid{pointer-events:none;}
 .card-link.dragging .card{transform:none; border-color:var(--teal); border-style:dashed; box-shadow:none;}
+.card-link.dragging .card::after{opacity:0;}
 .card-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .card-icon{width:46px;height:46px;border-radius:12px;background:var(--acc-wash);color:var(--acc);display:grid;place-items:center;flex:0 0 auto;transition:all 0.5s var(--bounce)}
 .card-link:hover .card-icon{transform:scale(1.2) rotate(-10deg); border-radius: 16px; box-shadow: 0 8px 16px color-mix(in srgb, var(--acc) 25%, transparent);}
@@ -338,6 +351,58 @@ input:checked + .toggle-slider:before { transform: translateX(22px) scale(1.05);
 html.reduced-motion .festivo-hint { display: block; }
 @media (max-width:520px){ .festivo-opts { grid-template-columns: 1fr; } }
 
+/* Paleta de Cores (Configurações) */
+.paleta-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.paleta-preset { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 800; text-align: left; transition: all .4s var(--spring); }
+.paleta-preset:hover { transform: translateY(-3px); border-color: var(--amber); box-shadow: 0 8px 16px -8px rgba(0,0,0,.15); }
+.paleta-preset:active { transform: scale(.96); }
+.paleta-preset[aria-pressed="true"] { border-color: var(--amber); background: var(--amber-wash); color: var(--amber); }
+.paleta-dots { display: inline-flex; flex: 0 0 auto; }
+.paleta-dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.paleta-dots i + i { margin-left: -6px; }
+.paleta-editor { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; margin-top: 14px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); }
+.paleta-wheel-wrap { position: relative; width: 168px; height: 168px; touch-action: none; border-radius: 50%; cursor: crosshair; }
+.paleta-wheel-wrap:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
+.paleta-wheel { width: 100%; height: 100%; border-radius: 50%; display: block; box-shadow: 0 6px 18px -8px rgba(0,0,0,.35); }
+.paleta-marker { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.3); pointer-events: none; }
+.paleta-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.paleta-sub { font-size: 11.5px; font-weight: 800; color: var(--ink-soft); margin: 4px 0 8px; }
+.paleta-presets + .paleta-sub { margin-top: 14px; }
+.modo-presets { display: flex; flex-direction: column; gap: 8px; }
+.modo-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.modo-row > span { font-size: 12px; font-weight: 800; color: var(--ink); width: 74px; flex: 0 0 auto; }
+.modo-opt { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 2px solid var(--line); padding: 0; position: relative; transition: transform .35s var(--spring), border-color .2s; }
+.modo-opt::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--p); box-shadow: 0 0 0 1px rgba(128,128,128,.35); }
+.modo-opt:hover { transform: scale(1.12); border-color: var(--amber); }
+.modo-opt[aria-pressed="true"] { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber); }
+.paleta-nota { font-size: 11.5px; color: var(--ink-soft); display: none; margin-top: -4px; }
+.paleta-nota.on { display: block; }
+.paleta-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.paleta-slot { flex: 1; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; font: inherit; font-size: 12px; font-weight: 800; transition: all .3s var(--spring); }
+.paleta-slot[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 4px 10px -6px rgba(0,0,0,.3); }
+.paleta-slot i { width: 18px; height: 18px; border-radius: 6px; flex: 0 0 auto; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.paleta-field { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); }
+.paleta-light { -webkit-appearance: none; appearance: none; width: 100%; height: 12px; border-radius: 999px; outline-offset: 3px; cursor: pointer; }
+.paleta-light::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+.paleta-light::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+.paleta-hex { font-family: var(--mono); font-size: 13px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); width: 100%; box-sizing: border-box; text-transform: uppercase; }
+.paleta-hex:focus { outline: none; border-color: var(--amber); }
+.paleta-hex[aria-invalid="true"] { border-color: var(--red); }
+.paleta-amostra { padding: 10px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); transition: background .3s, border-color .3s; }
+.am-card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; transition: background .3s, border-color .3s; }
+.am-card b { font-size: 12.5px; color: var(--ink); }
+.am-card small { font-size: 11px; color: var(--ink-soft); }
+.am-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
+.paleta-amostra span { font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; }
+.paleta-amostra .am-a { background: var(--amber); color: var(--paper); }
+.paleta-amostra .am-aw { background: var(--amber-wash); color: var(--amber); }
+.paleta-amostra .am-t { background: var(--teal); color: var(--paper); }
+.paleta-amostra .am-tw { background: var(--teal-wash); color: var(--teal); }
+.paleta-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.paleta-aviso { font-size: 11.5px; color: var(--ink-soft); display: none; }
+html[data-festivo] .paleta-aviso { display: block; }
+@media (max-width:520px){ .paleta-editor { grid-template-columns: 1fr; justify-items: center; } .paleta-side { width: 100%; } }
+
 /* Adaptação Mobile para Sidebar */
 @media (max-width:980px){
   .shell{flex-direction:column;}
@@ -350,6 +415,7 @@ html.reduced-motion .festivo-hint { display: block; }
   h1{font-size:36px}.subtitle{font-size:14px}.hub-grid{grid-template-columns:1fr}.user-meta .user-role{display:none}.sort{margin-left:0}.filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;}.footer-right{margin-left:0}
 }
 </style>
+<script src="paleta.js"></script>
 <script src="festivo.js"></script>
 </head>
 <body>
@@ -580,6 +646,47 @@ html.reduced-motion .festivo-hint { display: block; }
           <div class="festivo-hint">Com "Reduzir Animações" ativo, só as cores e as decorações fixas são aplicadas.</div>
         </div>
 
+        <div id="paletaWrap" style="margin-bottom:12px; padding-top: 16px; border-top: 1px solid var(--line);">
+          <div style="font-size: 14.5px; font-weight: 800; color: var(--ink);">Paleta de Cores e Modos Claro/Escuro</div>
+          <div style="font-size: 12.5px; color: var(--ink-soft); margin: 4px 0 12px;">Escolha paletas e fundos prontos ou monte os seus na roda de cores. Vale para todas as ferramentas do Hub (exceto o Dashboard).</div>
+          <div class="paleta-sub">Cores de destaque</div>
+          <div class="paleta-presets" id="paletaPresets" role="group" aria-label="Paletas prontas"></div>
+          <div class="paleta-sub">Fundos dos modos</div>
+          <div class="modo-presets" id="modoPresets"></div>
+
+          <div class="paleta-editor">
+            <div class="paleta-wheel-wrap" id="paletaWheelWrap" tabindex="0" role="slider" aria-label="Roda de cores: setas mudam o tom e a intensidade" aria-valuetext="">
+              <canvas class="paleta-wheel" id="paletaWheel" width="168" height="168"></canvas>
+              <div class="paleta-marker" id="paletaMarker"></div>
+            </div>
+            <div class="paleta-side">
+              <div class="paleta-slots" role="group" aria-label="Cor sendo editada">
+                <button type="button" class="paleta-slot" data-slot="primaria" aria-pressed="true"><i></i>Principal</button>
+                <button type="button" class="paleta-slot" data-slot="secundaria" aria-pressed="false"><i></i>Secundária</button>
+                <button type="button" class="paleta-slot" data-slot="claro" aria-pressed="false"><i></i>☀️ Fundo claro</button>
+                <button type="button" class="paleta-slot" data-slot="escuro" aria-pressed="false"><i></i>🌙 Fundo escuro</button>
+              </div>
+              <label class="paleta-field">Brilho
+                <input type="range" class="paleta-light" id="paletaLight" min="0" max="100" step="1">
+              </label>
+              <label class="paleta-field">Código hexadecimal
+                <input type="text" class="paleta-hex" id="paletaHex" maxlength="7" spellcheck="false" autocomplete="off">
+              </label>
+              <div class="paleta-nota" id="paletaNota">O fundo é ajustado automaticamente para o modo continuar legível.</div>
+              <div class="paleta-amostra" aria-hidden="true">
+                <div class="am-card">
+                  <b>Exemplo de cartão</b><small>Texto secundário</small>
+                  <div class="am-pills"><span class="am-a">Botão</span><span class="am-aw">Destaque</span><span class="am-t">Ação</span><span class="am-tw">Status</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="paleta-foot">
+            <div class="paleta-aviso">🎉 Um Tema Festivo está ativo e sobrepõe as cores de destaque enquanto estiver ligado (os fundos continuam valendo).</div>
+            <button class="sug-btn ghost" id="paletaReset" type="button" style="margin-left:auto;">Restaurar tudo ao padrão</button>
+          </div>
+        </div>
+
         <span class="sug-label" style="margin-top: 28px;">Organização e Layout</span>
         
         <div style="display:flex; justify-content:space-between; align-items:center; padding-top: 4px;">
@@ -698,6 +805,269 @@ if (window.HubFestivo) {
 } else {
   document.getElementById('festivoWrap').style.display = 'none';
 }
+
+// Paleta de Cores e Modos Claro/Escuro: aplicados em todas as páginas (exceto Dashboard)
+// via paleta.js (chaves 'hubPaleta' e 'hubModos')
+(function initPaleta() {
+  const P = window.HubPaleta;
+  if (!P) { document.getElementById('paletaWrap').style.display = 'none'; return; }
+
+  const PADRAO = { primaria: '#C2610F', secundaria: '#1F6F5C', claro: P.presetsModos.claro[0].cor, escuro: P.presetsModos.escuro[0].cor };
+  const DESTAQUES = ['primaria', 'secundaria'];
+  const MODOS = ['claro', 'escuro'];
+  const presetsEl = document.getElementById('paletaPresets');
+  const modoPresetsEl = document.getElementById('modoPresets');
+  const wrap = document.getElementById('paletaWheelWrap');
+  const canvas = document.getElementById('paletaWheel');
+  const marker = document.getElementById('paletaMarker');
+  const light = document.getElementById('paletaLight');
+  const hexIn = document.getElementById('paletaHex');
+  const nota = document.getElementById('paletaNota');
+  const slotBtns = document.querySelectorAll('.paleta-slot');
+  const amostra = document.querySelector('.paleta-amostra');
+
+  // Cores em edição (salvas ou padrão)
+  let cores = {};
+  function lerSalvas() { cores = { ...PADRAO, ...(P.get() || {}), ...(P.getModos() || {}) }; }
+  lerSalvas();
+  let slot = 'primaria';
+  let hsv = { h: 0, s: 0, v: 1 };
+
+  const ehModo = s => MODOS.includes(s);
+  const temaAtual = () => document.documentElement.getAttribute('data-theme') === 'dark' ? 'escuro' : 'claro';
+
+  // Ao editar o fundo de um modo, mostra o site naquele modo
+  function irParaModo(modo) {
+    if (temaAtual() !== modo) toggleThemeAction();
+  }
+
+  // --- HSV <-> HEX ---
+  function hsvToHex(h, s, v) {
+    const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+    return P.util.rgbToHex(f(5) * 255, f(3) * 255, f(1) * 255);
+  }
+  function hexToHsv(hex) {
+    const { r, g, b } = P.util.hexToRgb(hex);
+    const R = r / 255, G = g / 255, B = b / 255;
+    const max = Math.max(R, G, B), d = max - Math.min(R, G, B);
+    let h = 0;
+    if (d) {
+      if (max === R) h = ((G - B) / d) % 6;
+      else if (max === G) h = (B - R) / d + 2;
+      else h = (R - G) / d + 4;
+      h = (h * 60 + 360) % 360;
+    }
+    return { h, s: max ? d / max : 0, v: max };
+  }
+
+  // --- Roda de cores (tom = ângulo, intensidade = raio), desenhada uma vez ---
+  function desenharRoda() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const size = Math.round(168 * dpr);
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    const img = ctx.createImageData(size, size);
+    const r = size / 2;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const dx = x - r + .5, dy = y - r + .5, dist = Math.sqrt(dx * dx + dy * dy);
+        const i = (y * size + x) * 4;
+        if (dist > r) continue;
+        const h = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+        const s = dist / r;
+        const f = n => { const k = (n + h / 60) % 6; return 1 - s * Math.max(0, Math.min(k, 4 - k, 1)); };
+        img.data[i] = f(5) * 255; img.data[i + 1] = f(3) * 255; img.data[i + 2] = f(1) * 255;
+        img.data[i + 3] = dist > r - 1 ? (r - dist) * 255 : 255; // borda suave
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  // --- Salvar / pré-visualizar ---
+  const paletaDe = c => ({ primaria: c.primaria, secundaria: c.secundaria });
+  function modosDe(c) {
+    const m = {};
+    MODOS.forEach(k => { if (c[k] !== PADRAO[k]) m[k] = c[k]; });
+    return Object.keys(m).length ? m : null;
+  }
+  function aplicarCores(salvar) {
+    if (ehModo(slot)) { if (salvar) P.setModos(modosDe(cores)); else P.previewModos(modosDe(cores)); }
+    else { if (salvar) P.set(paletaDe(cores)); else P.preview(paletaDe(cores)); }
+  }
+
+  // --- Atualização visual ---
+  function corAtual() { return hsvToHex(hsv.h, hsv.s, hsv.v); }
+
+  function pintarAmostra() {
+    const tema = temaAtual();
+    const m = P.util.derivarModo(cores[tema], tema);
+    const sup = { claro: P.util.derivarModo(cores.claro, 'claro').paper, escuro: P.util.derivarModo(cores.escuro, 'escuro').paper };
+    const a = P.util.derivar(cores.primaria, sup)[tema], t = P.util.derivar(cores.secundaria, sup)[tema];
+    const vars = {
+      '--bg': m.bg, '--paper': m.paper, '--ink': m.ink, '--ink-soft': m.inkSoft, '--line': m.line, '--line-soft': m.lineSoft,
+      '--amber': a.base, '--amber-wash': a.wash, '--teal': t.base, '--teal-wash': t.wash
+    };
+    Object.entries(vars).forEach(([k, v]) => amostra.style.setProperty(k, v));
+  }
+
+  function marcarPresets() {
+    const salva = P.get(), modos = P.getModos() || {};
+    presetsEl.querySelectorAll('.paleta-preset').forEach(b => {
+      const p = P.presets.find(x => x.id === b.dataset.id);
+      const ativo = p ? !!salva && salva.primaria === p.primaria && salva.secundaria === p.secundaria : !salva;
+      b.setAttribute('aria-pressed', String(ativo));
+    });
+    modoPresetsEl.querySelectorAll('.modo-opt').forEach(b => {
+      const salvo = modos[b.dataset.modo];
+      const ativo = b.dataset.padrao ? !salvo : salvo === b.dataset.cor;
+      b.setAttribute('aria-pressed', String(ativo));
+    });
+  }
+
+  function atualizarUI() {
+    const ang = hsv.h * Math.PI / 180, rad = hsv.s * 84;
+    marker.style.left = (84 + Math.cos(ang) * rad) + 'px';
+    marker.style.top = (84 + Math.sin(ang) * rad) + 'px';
+    marker.style.background = corAtual();
+    light.value = Math.round(hsv.v * 100);
+    light.style.background = `linear-gradient(90deg,#000,${hsvToHex(hsv.h, hsv.s, 1)})`;
+    if (document.activeElement !== hexIn) { hexIn.value = corAtual(); hexIn.removeAttribute('aria-invalid'); }
+    wrap.setAttribute('aria-valuetext', `Tom ${Math.round(hsv.h)} graus, intensidade ${Math.round(hsv.s * 100)}%, cor ${corAtual()}`);
+    nota.classList.toggle('on', ehModo(slot));
+    slotBtns.forEach(b => {
+      const s = b.dataset.slot;
+      b.setAttribute('aria-pressed', String(s === slot));
+      // Fundos: mostra a cor efetiva (já ajustada para o modo)
+      b.querySelector('i').style.background = ehModo(s) ? P.util.derivarModo(cores[s], s).bg : cores[s];
+    });
+    marcarPresets();
+    pintarAmostra();
+  }
+
+  function carregarSlot() { hsv = hexToHsv(cores[slot]); atualizarUI(); }
+
+  // Pré-visualiza sem salvar (enquanto arrasta) / salva de vez
+  function mudarCor(salvar) {
+    cores = { ...cores, [slot]: corAtual() };
+    aplicarCores(salvar);
+    atualizarUI();
+  }
+
+  // --- Paletas prontas (destaques) ---
+  const btnPreset = (id, nome, pri, sec) =>
+    `<button type="button" class="paleta-preset" data-id="${id}" aria-pressed="false"><span class="paleta-dots" aria-hidden="true"><i style="background:${pri}"></i><i style="background:${sec}"></i></span>${nome}</button>`;
+  presetsEl.innerHTML = btnPreset('padrao', 'Padrão', PADRAO.primaria, PADRAO.secundaria) +
+    P.presets.map(p => btnPreset(p.id, p.nome, p.primaria, p.secundaria)).join('');
+  presetsEl.addEventListener('click', e => {
+    const b = e.target.closest('.paleta-preset');
+    if (!b) return;
+    const p = P.presets.find(x => x.id === b.dataset.id) || PADRAO;
+    cores = { ...cores, primaria: p.primaria, secundaria: p.secundaria };
+    P.set(p === PADRAO ? null : paletaDe(cores));
+    if (ehModo(slot)) slot = 'primaria';
+    carregarSlot();
+  });
+
+  // --- Fundos prontos (modos) ---
+  modoPresetsEl.innerHTML = MODOS.map(modo =>
+    `<div class="modo-row" role="group" aria-label="Fundo do modo ${modo}"><span>${modo === 'claro' ? '☀️ Claro' : '🌙 Escuro'}</span>` +
+    P.presetsModos[modo].map((p, i) => {
+      const efetiva = P.util.derivarModo(p.cor, modo);
+      return `<button type="button" class="modo-opt" data-modo="${modo}" data-cor="${p.cor}"${i === 0 ? ' data-padrao="1"' : ''} title="${p.nome}" aria-label="Fundo ${modo}: ${p.nome}" aria-pressed="false" style="background:${efetiva.bg};--p:${efetiva.paper}"></button>`;
+    }).join('') + '</div>'
+  ).join('');
+  modoPresetsEl.addEventListener('click', e => {
+    const b = e.target.closest('.modo-opt');
+    if (!b) return;
+    const modo = b.dataset.modo;
+    cores = { ...cores, [modo]: b.dataset.cor };
+    P.setModos(modosDe(cores));
+    slot = modo;
+    irParaModo(modo);
+    carregarSlot();
+  });
+
+  // --- Seleção do que está sendo editado ---
+  slotBtns.forEach(b => b.addEventListener('click', () => {
+    slot = b.dataset.slot;
+    if (ehModo(slot)) irParaModo(slot);
+    carregarSlot();
+  }));
+
+  // --- Arrastar na roda ---
+  function escolherNoPonto(e) {
+    const rect = wrap.getBoundingClientRect();
+    const dx = e.clientX - rect.left - rect.width / 2, dy = e.clientY - rect.top - rect.height / 2;
+    hsv.h = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+    hsv.s = Math.min(1, Math.sqrt(dx * dx + dy * dy) / (rect.width / 2));
+    if (hsv.v < .15 && slot !== 'escuro') hsv.v = 1; // evita "nada acontece" quando o brilho está no mínimo
+    mudarCor(false);
+  }
+  let arrastando = false;
+  wrap.addEventListener('pointerdown', e => { arrastando = true; wrap.setPointerCapture(e.pointerId); escolherNoPonto(e); });
+  wrap.addEventListener('pointermove', e => { if (arrastando) escolherNoPonto(e); });
+  const soltar = () => { if (!arrastando) return; arrastando = false; mudarCor(true); };
+  wrap.addEventListener('pointerup', soltar);
+  wrap.addEventListener('pointercancel', soltar);
+
+  // Teclado: ←/→ mudam o tom, ↑/↓ a intensidade
+  wrap.addEventListener('keydown', e => {
+    const passo = e.shiftKey ? 15 : 5;
+    if (e.key === 'ArrowLeft') hsv.h = (hsv.h - passo + 360) % 360;
+    else if (e.key === 'ArrowRight') hsv.h = (hsv.h + passo) % 360;
+    else if (e.key === 'ArrowUp') hsv.s = Math.min(1, hsv.s + passo / 100);
+    else if (e.key === 'ArrowDown') hsv.s = Math.max(0, hsv.s - passo / 100);
+    else return;
+    e.preventDefault();
+    mudarCor(true);
+  });
+
+  // --- Brilho ---
+  light.addEventListener('input', () => { hsv.v = light.value / 100; mudarCor(false); });
+  light.addEventListener('change', () => mudarCor(true));
+
+  // --- Código hexadecimal ---
+  hexIn.addEventListener('input', () => {
+    const hex = P.util.normalizarHex(hexIn.value);
+    if (!hex || hexIn.value.replace('#', '').length < 6) { hexIn.setAttribute('aria-invalid', 'true'); return; }
+    hexIn.removeAttribute('aria-invalid');
+    hsv = hexToHsv(hex);
+    cores = { ...cores, [slot]: hex };
+    aplicarCores(true);
+    atualizarUI();
+  });
+  hexIn.addEventListener('blur', atualizarUI);
+
+  // --- Restaurar tudo ---
+  document.getElementById('paletaReset').addEventListener('click', () => {
+    P.set(null);
+    P.setModos(null);
+    cores = { ...PADRAO };
+    carregarSlot();
+  });
+
+  // Mudou em outra aba ou trocou claro/escuro: sincroniza
+  window.addEventListener('storage', e => {
+    if (e.key === 'hubPaleta' || e.key === 'hubModos') { lerSalvas(); carregarSlot(); }
+  });
+  new MutationObserver(pintarAmostra).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  desenharRoda();
+  carregarSlot();
+})();
+
+// Durante o scroll, desliga o hover dos cards (classe .is-scrolling no <html>) para
+// o cursor não disparar animações em cadeia. Não atua enquanto um card é arrastado.
+(function () {
+  const root = document.documentElement;
+  let fimScroll;
+  window.addEventListener('scroll', () => {
+    if (document.querySelector('.card-link.dragging')) return;
+    if (!root.classList.contains('is-scrolling')) root.classList.add('is-scrolling');
+    clearTimeout(fimScroll);
+    fimScroll = setTimeout(() => root.classList.remove('is-scrolling'), 150);
+  }, { passive: true });
+})();
 
 function setupModal(overlayId, btnIds, closeIds) {
   const overlay = document.getElementById(overlayId);
